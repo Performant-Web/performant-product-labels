@@ -1,0 +1,257 @@
+# SPEC: Performant Product Labels for WooCommerce
+
+<!-- This file moves to a public repo. Facts about other plugins only: nothing about the companies behind them, and nothing about our plans. -->
+
+| Field | Value |
+| --- | --- |
+| Slug | `performant-product-labels` (free on WordPress.org: the plugin page redirected to search on 2026-12-25; recheck before submission). The repository is `performant-product-labels` |
+| Status | draft |
+| Category | store-operations |
+| Last updated | 2026-12-25 |
+| Minimum versions | WordPress 6.8, PHP 8.0, WooCommerce: the current release and the one before it (factory `research/PRODUCTION_PROFILE.md`) |
+| Research | factory `research/performant-product-labels.md` (figures of 2026-12-25) |
+| Taste and defaults | factory [`design-guidance.md`](https://github.com/Performant-Web/factory/blob/main/design-guidance.md) |
+| Prefix | `perflabels_` (options, hooks, transients); REST: none in v0.1; PHP namespace `Performant\ProductLabels`; text domain `performant-product-labels`; admin-post actions `perflabels_*`; CLI none in v0.1 |
+
+## 1. One-liner
+
+Print product and shelf labels with name, SKU, price and a barcode on common label sheets, from your browser. No account, nothing sent anywhere.
+
+(143 characters.)
+
+## 2. The problem and who has it
+
+A shop that stocks shelves, bins or boxes needs a label for each product with its SKU as a barcode. Today the owner types labels into a word processor, or installs a barcode plugin whose free version prints nothing. A label with a wrong barcode costs a mis-picked order.
+
+| User | Job they hire it for | How they'll judge it |
+| --- | --- | --- |
+| Store owner or stock person | Pick products, pick a sheet, print labels that scan | The barcode scans; the labels line up with the sheet's cells; it took under two minutes |
+| Warehouse or shelf stocker | Labels for bins and shelves with SKU and name | Readable at arm's length; the same SKU always gives the same bars |
+| Agency or developer | Add labels to a client's store without touching products | Read-only; no library; no outside request |
+
+## 3. Evidence: the pains we fix
+
+From the plugin pages and review titles read on 2026-12-25 (titles only, no names).
+
+| # | Pain (their words) | Source links | Our answer |
+| --- | --- | --- | --- |
+| P1 | The free version prints nothing: "Free version does nothing" (twice), "Plugin for print barcodes without print function" | [reviews of a4-barcode-generator](https://wordpress.org/support/plugin/a4-barcode-generator/reviews/?filter=1) | Everything in v0.1 is free and prints (F1 to F5) |
+| P2 | Price: "Not free at all", "Soooo Expensive", "Beyond Overpriced" | [same reviews](https://wordpress.org/support/plugin/a4-barcode-generator/reviews/?filter=1) | No paid gate in v0.1 (§12 `NoPaidGateTest`) |
+| P3 | A plugin that stores the number but cannot print labels | [EAN for WooCommerce](https://wordpress.org/plugins/ean-for-woocommerce/) | It prints labels from the SKU (or a GTIN already in WooCommerce) |
+| P4 | Printed sheets drift off the cells (a physical problem; margins differ by printer) | none: our own design risk (research "What it takes") | A calibration page and an offset setting (F5) |
+
+## 4. Competitors and our angle
+
+Read on 2026-12-25 from the WordPress.org plugin API and plugin pages; no plugin was installed.
+
+| Plugin | Active installs | Last updated | Rating | Does well | Falls short |
+| --- | --- | --- | --- | --- | --- |
+| [Barcode Generator & Label Printing](https://wordpress.org/plugins/a4-barcode-generator/) | 900+ | 2026-11-19 | 4.5/5 (74) | Its page lists Code 128, Code 39, UPC, EAN, GS1, DataMatrix, QR; A4, Letter and roll sizes | 8 of 74 reviews are one star; titles say the free version does nothing or costs too much; which features are paid is not stated in the API text |
+| [EAN for WooCommerce](https://wordpress.org/plugins/ean-for-woocommerce/) | 10,000+ | 2026-11-19 | 4.9/5 (56) | Stores and shows the product number | Not a label printer |
+| [Barcode Generator for WooCommerce](https://wordpress.org/plugins/barcode-generator-for-woocommerce/) | 200+ | 2026-12-17 | no ratings | Generates barcodes | Not read in detail |
+| [WebToffee Print Invoices, Packing Slips, Labels](https://wordpress.org/plugins/print-invoices-packing-slip-labels-for-woocommerce/) | not recorded | not recorded | not recorded | Shipping labels | Shipping labels, not shelf labels |
+
+**Our angle in one sentence:** a free label printer that prints: SKU barcodes on common sheets, correct bars proven by tests, no account and no outside request.
+
+**Parity with the closest competitor's free version** (the a4 plugin; its free and paid split is not stated in what was read, so rows are what its page lists).
+
+| Their free version | Ours (v0.1 / later / not doing) | Where |
+| --- | --- | --- |
+| Code 128 | v0.1 | F3 |
+| EAN | v0.1 (EAN-13) | F3 |
+| UPC, Code 39, GS1 | later (UPC-A is EAN-13 with a leading zero: recorded in §15) | §7 |
+| QR, DataMatrix | later (needs a library) | §7 |
+| A4 and Letter sheets | v0.1: a few common sheet sizes | F2 |
+| Thermal roll sizes | v0.1: one roll size; others later | F2 |
+| Print from the product list | v0.1: a bulk action | F1 |
+
+## 5. Search keywords
+
+| Field | Value |
+| --- | --- |
+| Head keyword phrase (in the name) | Product Labels for WooCommerce |
+| Tags (up to 5) | barcode, labels, woocommerce, sku, print labels |
+| Other phrases for the readme | barcode labels for woocommerce; woocommerce barcode generator; product label printing; shelf labels; sku barcode |
+
+How these were chosen: competitors are named "Barcode Generator" and "Label Printing". Search volumes were not measured. The readme's first line says "barcode labels" so the search phrase is covered while the name stays as set. `woocommerce` names a product we work with (NAMING rule 4).
+
+## 6. Must never
+
+On top of STANDARDS §1. Checked against §4: no competitor's free version is stricter.
+
+1. **Write to a product** (meta, price, stock, anything) or any order. Read-only (F1, `NoWriteTest`).
+2. **Print a wrong barcode.** A SKU Code 128 cannot hold (a character outside ASCII 32 to 126, or empty) prints no bars and says so on the label (F3). A GTIN with a wrong check digit is not drawn as EAN-13 (F3).
+3. **Send anything anywhere.** No outside request, no font or script from a CDN, no telemetry (§13).
+4. **Load a library for the encoder.** Code 128 and EAN-13 are drawn by our own code (§9).
+5. **Render an unbounded page.** A page-load makes at most the cap of labels (F4).
+6. **Load on the storefront.** No script, style or query of ours on a public page (§10).
+7. **Print for a user without `edit_products`.**
+
+## 7. Scope
+
+What v0.1 does, all of it free.
+
+| Capability | In v0.1 |
+| --- | --- |
+| A bulk action "Print labels" on the product list, and a "Print labels" screen where products are picked by search | yes (F1) |
+| A layout choice: a few common sheet sizes and one roll size, from a table in the code | yes (F2) |
+| A count per product (1 to 999), and "one per unit in stock" as a preset | yes (F1) |
+| Label content: name, SKU, optional price, barcode; choice of barcode type | yes (F3) |
+| Code 128 and EAN-13 as inline SVG from our own encoder | yes (F3) |
+| A print-styled page with `@page` rules, printed from the browser | yes (F4) |
+| A calibration page and offset setting (horizontal and vertical, in millimetres) | yes (F5) |
+| Variations: one label per chosen variation, with its own SKU | yes (F1) |
+| Developer filters (§9) | yes |
+
+**Not doing (v1), and why:**
+- **QR and DataMatrix:** later; they need a library or a large encoder, and adding a dependency is a separate decision.
+- **Custom layouts (a layout editor), logo and image labels, fonts:** later.
+- **Writing a GTIN or barcode number to products:** not this plugin's job; v0.1 reads what WooCommerce holds.
+- **Direct printing to a thermal printer, PDF files:** the browser's print dialog does it.
+- **Shipping labels and order labels:** another job.
+- **UPC, Code 39, GS1:** later.
+
+## 8. User flows and acceptance criteria
+
+Terms. A **label** is one printed cell. A **sheet size** is a row of the table in §9 (page size, columns, rows, cell size, margins). A **barcode source** is the SKU, or the product's GTIN where WooCommerce provides one (§15 item 2).
+
+1. **F1: Pick products and counts.** On the product list, select products, bulk action "Print labels"; or open WooCommerce → Print labels and search for products. Both lead to one screen listing the picked products with a count each.
+   - [ ] Given three products selected in the list, when "Print labels" is applied, then the screen lists those three with count 1.
+   - [ ] Given a variable product, then its variations are listed as separate rows, each with its own SKU, and the parent is not printed unless it has a SKU.
+   - [ ] Given the preset "one per unit in stock", then the count is the stock quantity, capped at the cap (F4); a product that does not manage stock gets 1.
+   - [ ] Given a user without `edit_products`, when opening the screen or posting, then it is refused (capability and nonce).
+   - [ ] Given any use of the screen, then no product's meta, price or stock changed (`NoWriteTest`).
+2. **F2: Choose a layout.** A select of sheet sizes; the choice is remembered per user.
+   - [ ] Given the list in §9, then each layout shows its page size, grid and cell size, and "roll" shows one label per page.
+   - [ ] Given a layout, when previewed, then the preview grid matches the table row exactly (columns, rows, cell size in millimetres).
+   - [ ] Given a user chose a layout earlier, then it is preselected next time.
+3. **F3: Label content and barcode.** Options: show price (off by default), barcode type Code 128 or EAN-13, barcode source.
+   - [ ] Given SKU `ABC-123`, then the label has the name, the SKU as text, and a Code 128 SVG whose bars equal the known pattern in the test table.
+   - [ ] Given a SKU with a character Code 128 cannot hold (for example `É` or an empty SKU), then no bars are drawn and the label says "Barcode not possible: SKU has characters Code 128 cannot hold" (or "no SKU").
+   - [ ] Given EAN-13 and a 13-digit GTIN with a correct check digit, then the SVG matches the known pattern; with a wrong check digit or not 13 digits, then no bars and a message on the label. A 12-digit number gets the check digit computed only if the owner ticks "Add the check digit" (default off).
+   - [ ] Given a long name, then it is cut to the cell with an ellipsis, never overflowing into the next cell.
+   - [ ] Given price on, then the price is the product's current price formatted by WooCommerce, tax shown as the shop shows it.
+   - [ ] Given any label, then the bars are drawn as SVG rectangles with a quiet zone of at least the standard's minimum, and no text is rendered by the barcode itself.
+4. **F4: Print page and cap.** "Print" opens the print-styled page and the browser's print dialog.
+   - [ ] Given 30 labels on a 21-label sheet, then the page breaks after 21 and the second page holds 9; no cell is split across pages.
+   - [ ] Given a total above the cap (500 labels per page-load), then only the cap is rendered, and the screen says how many were left out and how to print the rest.
+   - [ ] Given the print page, then it has `@page` size and margins from the layout, the admin chrome is hidden in print, and no outside file is loaded.
+5. **F5: Calibration.** A "Calibration page" prints a one-page grid of the chosen layout with outlines, corner marks and a 1 mm ruler. Two settings: horizontal and vertical offset, −10 to +10 mm in 0.1 mm steps, saved per layout.
+   - [ ] Given offset (+1.5, −0.5), then the print page shifts the grid by exactly those millimetres (checked in the generated CSS).
+   - [ ] Given an offset outside the range, then it is clamped and the screen says so.
+   - [ ] Given the calibration page is printed on the sheet size, then the outlines match the cells of the layout in the table (documented in the readme with a how-to; the physical check is manual, §12).
+6. **F6: Empty and error states.**
+   - [ ] Given no products picked, then "Pick products to print labels" and the picker, not an empty page.
+   - [ ] Given a product with no SKU, then the label prints with the name and "no SKU", no bars.
+
+## 9. Design
+
+**Components** (one job each):
+
+| # | Component | Responsibility | Depends on |
+| --- | --- | --- | --- |
+| 1 | `Barcode\Code128` | Encodes a string to a list of bar widths (set B, with start and stop and a check symbol); returns an error for unsupported characters | none |
+| 2 | `Barcode\Ean13` | Validates 13 digits and the check digit; encodes to bar widths | none |
+| 3 | `Barcode\Svg` | Draws a bar list as inline SVG with a quiet zone | 1, 2 |
+| 4 | `Layouts\Table` | The sheet-size table: page, grid, cell, margins; one roll row | none |
+| 5 | `Labels\Source` | Reads name, SKU, price and GTIN from products and variations; never writes | WooCommerce |
+| 6 | `Labels\Builder` | Turns picked rows and counts into label data, applying the cap | 3, 4, 5 |
+| 7 | `Print\Page` | The print-styled page: grid, `@page` CSS, offset | 4, 6 |
+| 8 | `Print\Calibration` | The calibration page | 4 |
+| 9 | `Admin\Picker` | The Print labels screen: search, counts, options | 5, 6 |
+| 10 | `Admin\BulkAction` | The bulk action on the product list (classic and HPOS-free; products only) | 9 |
+| 11 | `Admin\Settings` | Per-user layout, per-layout offsets, defaults | 4 |
+| 12 | `Lifecycle` | Requirement check, uninstall | WordPress |
+
+**Data:**
+
+| Setting / stored data | Where stored | Default | Removed on uninstall? |
+| --- | --- | --- | --- |
+| Last layout, show price, barcode type, barcode source | user meta `perflabels_prefs` | A4 default layout, price off, Code 128, SKU | Yes |
+| Offsets per layout | option `perflabels_offsets` (layout id → x, y in mm) | 0, 0 | Yes |
+| Add the check digit | within `perflabels_prefs` | off | Yes |
+
+No custom tables, no cron, no transients, no post meta of ours. Nothing is written to products.
+
+**Sheet-size table.** The code holds one table; the first version has: A4 3×8 (63.5×34.3 mm), A4 2×7 (99.1×38.1 mm), A4 4×11 (48.5×25.4 mm), US Letter 3×10 (66.7×25.4 mm), US Letter 2×5 (101.6×50.8 mm), and one roll of 50×25 mm. **These are starting values to verify against the makers' published templates before release** (§15 item 3); a test asserts that each row's cells fit the page.
+
+**Hooks and REST:** no REST route. Screens post to `admin-post.php` with a nonce. Filters: `perflabels_layouts` (add or change rows; the table is validated), `perflabels_label_data` (the data of one label), `perflabels_barcode_source` (which value is encoded), `perflabels_max_labels` (the cap, never above 2000).
+
+**Admin UI:** one submenu "Print labels" under WooCommerce, and the bulk action. The print page opens in a new tab and has a toolbar (hidden in print) with Print and Back. Empty state: F6.
+
+**Component → flows map** (QUALITY.md §8, item 6):
+
+| Component (path) | Flows (§8) | Roles |
+| --- | --- | --- |
+| `src/Barcode/*` | F3 | administrator |
+| `src/Layouts/Table` | F2, F4, F5 | administrator, shop_manager |
+| `src/Labels/Source`, `Builder` | F1, F3, F4, F6 | administrator, shop_manager |
+| `src/Print/Page`, `Calibration` | F4, F5 | administrator, shop_manager |
+| `src/Admin/Picker`, `BulkAction`, `Settings` | F1, F2, F5, F6 | administrator, shop_manager |
+| `src/Lifecycle` | §14 | administrator |
+
+## 10. Performance budget
+
+| Context | Budget | How measured |
+| --- | --- | --- |
+| Front-end page (active vs inactive) | +0 queries, 0 bytes of our code (PR gate); time recorded, judged nightly | QUALITY.md §5 |
+| Product list with the bulk action | +0 queries; no script beyond the action's own markup | a test counting queries |
+| Print page of 500 labels | ≤ 6 queries plus one query per 100 products read (batched), ≤ 3 MB of HTML | a test on that request; time judged nightly |
+| Picker screen | ≤ 15 queries on the large fixture | a test |
+| Encoder | 500 barcodes in under 200 ms of PHP time | a PHPUnit benchmark recorded nightly, not a PR gate |
+| Background work | none | |
+
+## 11. Compatibility
+
+- Versions: `research/PRODUCTION_PROFILE.md` floors and matrix.
+- Runs alongside: WooCommerce with any theme (the print page uses no theme); EAN for WooCommerce and the WooCommerce GTIN field as a barcode source (§15 item 2); admin-menu plugins.
+- Multisite: supported per site; network activation behaves as activation on each site.
+- Block editor, classic editor: the product list screen only; no shortcode, block or widget.
+- WooCommerce: HPOS is irrelevant (products only) and declared compatible; the Cart and Checkout blocks are not touched.
+
+## 12. Tests that prove it
+
+| Pain # / flow # | Test (type, file) | Passes when |
+| --- | --- | --- |
+| P1, P2 | PHPUnit `NoPaidGateTest` | Every feature works with no key or account |
+| F3, Must never 2 | PHPUnit `Code128Test` with a table of known strings and their bar patterns (including the check symbol), and unsupported inputs | Bars equal the published pattern; unsupported input returns an error |
+| F3 | PHPUnit `Ean13Test` (known GTINs, wrong check digit, 12 and 14 digits) | Bars equal the published pattern; invalid input refused |
+| F3 | PHPUnit `SvgTest` | Quiet zone present; no external reference in the SVG |
+| F2, F4 | PHPUnit `LayoutsTest` | Every row's grid fits its page; CSS matches the table |
+| F4 | PHPUnit `BuilderTest` | Cap applied; page break after the cell count; leftover count stated |
+| F1, Must never 1 | PHPUnit `NoWriteTest` | Product meta, price, stock are identical before and after |
+| F1, F6 | Playwright `labels-flow.spec` | Bulk action opens the picker; counts; empty state; print page renders |
+| F1 | PHPUnit `CapabilityTest` | Refused without `edit_products` and without a nonce |
+| F5 | PHPUnit `OffsetTest`; manual check recorded in the PR | Offsets in the CSS; clamped. A printed calibration page on each listed sheet is checked once before release |
+| P3, F3 | PHPUnit `SourceTest` | Name, SKU, price, GTIN read; price follows the shop's tax display |
+| Must never 3 | PHPUnit `NoRequestTest` | No outbound request on any screen |
+| §14 | PHPUnit `LifecycleTest` | Uninstall removes the option and user meta |
+
+Edge cases to test: a SKU of 1 character and of 80 characters; a SKU with spaces and with `~`; lowercase; a name with emoji or right-to-left text; a price of 0; a variable product with 30 variations; a count of 0 or 1000 (clamped 1 to 999); a user without a SKU anywhere; a layout filter that returns an invalid row (ignored); multisite.
+
+## 13. Privacy, security and outside connections
+
+- **External requests:** none. No fonts, scripts or images from outside. No telemetry.
+- **Personal data:** none stored beyond a user's own layout choice in user meta (removed on uninstall; WordPress's user export and erase cover user meta only where registered, so an exporter and eraser are registered for `perflabels_prefs`).
+- **Security:** capability `edit_products` (print) and `manage_woocommerce` (offsets); a nonce on every post; counts and offsets cast and clamped; all label text escaped on output; the SVG is built from numbers only, never from user text.
+
+## 14. Install, upgrade, deactivate, uninstall
+
+- **Install:** a requirement check that shows a notice and does nothing else when WooCommerce is missing or too old. Nothing is created.
+- **Upgrade:** option and meta keys never change name; a later version adds, never renames.
+- **Deactivate:** nothing to clean; data is kept.
+- **Uninstall:** removes `perflabels_offsets` and the user meta `perflabels_prefs`. Products are never touched. (Whether a "Keep data" box is needed for so little data: §15 item 4.)
+
+## 15. Open questions
+
+1. Whether the SVG should be shown in the preview with the same CSS as print. Resolved by the developer in the first PR.
+2. Whether the current WooCommerce release provides a GTIN field, its meta key and getter, and how EAN for WooCommerce stores its number. The developer checks and records it in the issue's Decisions block; if found, "GTIN" becomes a barcode source (F3), else SKU only.
+3. The sheet-size table values (§9) against the makers' published templates, and which sizes to ship. The developer verifies and records them.
+4. Whether a "Keep data on uninstall" box is worth it. The planner records it.
+5. Whether UPC-A is added as EAN-13 with a leading zero. The developer decides with a test table.
+
+## 16. Sources
+
+- Factory `research/performant-product-labels.md`: plugin API data and review lists, 2026-12-25.
+- [Barcode Generator & Label Printing](https://wordpress.org/plugins/a4-barcode-generator/), [EAN for WooCommerce](https://wordpress.org/plugins/ean-for-woocommerce/), [Barcode Generator for WooCommerce](https://wordpress.org/plugins/barcode-generator-for-woocommerce/), [WebToffee](https://wordpress.org/plugins/print-invoices-packing-slip-labels-for-woocommerce/): plugin pages, 2026-12-25.
+- Code 128 (ISO/IEC 15417) and EAN-13 (GS1 General Specifications): the encodings the tests' known values come from; the developer cites the edition in the test file.
