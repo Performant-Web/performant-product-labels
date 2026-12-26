@@ -163,6 +163,7 @@ Terms. A **label** is one printed cell. A **sheet size** is a row of the table i
 | 11 | `Admin\Settings` | Per-user layout, per-layout offsets, defaults | 4 |
 | 12 | `Lifecycle` | Requirement check, uninstall | WordPress |
 | 13 | `Privacy` | Personal-data exporter, eraser and privacy-policy text for `perflabels_prefs` (§13) | 11 |
+| 14 | `Admin\Diagnostics` | The Copy diagnostics block and the Site Health → Info section | 4, 11 |
 
 **Data:**
 

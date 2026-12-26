@@ -40,6 +40,7 @@ final class Plugin {
 			Admin\Picker::register();
 			Admin\BulkAction::register();
 			Admin\Settings::register();
+			Admin\Diagnostics::register();
 		}
 
 		/**
