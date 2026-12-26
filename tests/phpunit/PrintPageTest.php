@@ -80,6 +80,11 @@ class PrintPageTest extends WP_UnitTestCase {
 					"$id cell $i"
 				);
 			}
+			// SPEC §12: no cell's box crosses its sheet.
+			$right  = $cells[ $last ][0] + $layout['cell_w'];
+			$bottom = $cells[ $last ][1] + $layout['cell_h'];
+			$this->assertLessThanOrEqual( $layout['page_w'], $right, "$id: last cell crosses the sheet's right edge" );
+			$this->assertLessThanOrEqual( $layout['page_h'], $bottom, "$id: last cell crosses the sheet's bottom edge" );
 		}
 	}
 
@@ -125,17 +130,19 @@ class PrintPageTest extends WP_UnitTestCase {
 			$picks[ $product->get_id() ] = 2;
 		}
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$nonce    = wp_create_nonce( Page::ACTION ); // Set-up, outside the measured window.
 		$before   = $wpdb->num_queries;
 		$response = Page::response(
 			array(
-				'_wpnonce' => wp_create_nonce( Page::ACTION ),
+				'_wpnonce' => $nonce,
 				'layout'   => 'a4-3x8',
 				'picks'    => $picks,
 				'price'    => '1',
 			)
 		);
+		$used     = $wpdb->num_queries - $before;
 		$this->assertSame( 200, $response['status'] );
-		$this->assertLessThanOrEqual( 9 + 4, $wpdb->num_queries - $before ); // Nonce and capability checks read the user once.
+		$this->assertLessThanOrEqual( 9, $used, "Page::response() ran $used queries; SPEC §10 allows 9." );
 		$this->assertLessThanOrEqual( 3145728, strlen( $response['body'] ) );
 		$this->assertSame( 500, substr_count( $response['body'], '<div class="perflabels-cell' ) );
 	}
