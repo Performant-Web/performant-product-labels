@@ -37,9 +37,17 @@ class OffsetTest extends WP_UnitTestCase {
 	public function test_css_uses_dots_under_a_comma_locale(): void {
 		$layout = Table::get( 'a4-3x8' );
 		$old    = setlocale( LC_NUMERIC, 0 );
-		setlocale( LC_NUMERIC, 'de_DE.UTF-8', 'de_DE', 'de' );
-		$css = Page::css( $layout, 1.5, 0.0 );
-		setlocale( LC_NUMERIC, $old );
+		$set    = setlocale( LC_NUMERIC, 'de_DE.UTF-8', 'de_DE', 'de' );
+		if ( false === $set ) {
+			setlocale( LC_NUMERIC, $old );
+			$this->markTestSkipped( 'No de_DE locale in this image; the comma case is not exercised.' );
+		}
+		try {
+			$this->assertSame( ',', localeconv()['decimal_point'], 'The de_DE locale did not change the decimal point.' );
+			$css = Page::css( $layout, 1.5, 0.0 );
+		} finally {
+			setlocale( LC_NUMERIC, $old );
+		}
 		$this->assertDoesNotMatchRegularExpression( '/\d,\d+mm/', $css );
 		$this->assertStringContainsString( '11.25mm', $css );
 	}
