@@ -18,11 +18,32 @@ use WP_UnitTestCase;
  */
 class SourceTest extends WP_UnitTestCase {
 
+	/**
+	 * Tax rate inserted by a test, removed in tear_down().
+	 *
+	 * @var int|null
+	 */
+	private ?int $tax_rate_id = null;
+
 	public function set_up() {
 		parent::set_up();
 		if ( ! class_exists( 'WC_Product_Simple' ) ) {
 			$this->markTestSkipped( 'WooCommerce is not active.' );
 		}
+	}
+
+	/**
+	 * Puts back the tax settings and removes the rate a test may have added, so later tests see the defaults.
+	 */
+	public function tear_down() {
+		foreach ( array( 'woocommerce_calc_taxes', 'woocommerce_prices_include_tax', 'woocommerce_tax_display_shop' ) as $option ) {
+			delete_option( $option );
+		}
+		if ( null !== $this->tax_rate_id ) {
+			\WC_Tax::_delete_tax_rate( $this->tax_rate_id );
+			$this->tax_rate_id = null;
+		}
+		parent::tear_down();
 	}
 
 	private function simple( string $sku = '', string $price = '10', array $extra = array() ): WC_Product_Simple {
@@ -75,7 +96,7 @@ class SourceTest extends WP_UnitTestCase {
 		update_option( 'woocommerce_calc_taxes', 'yes' );
 		update_option( 'woocommerce_prices_include_tax', 'no' );
 		update_option( 'woocommerce_tax_display_shop', 'incl' );
-		\WC_Tax::_insert_tax_rate(
+		$this->tax_rate_id = \WC_Tax::_insert_tax_rate(
 			array(
 				'tax_rate_country' => '',
 				'tax_rate'         => '10.0000',
@@ -83,9 +104,20 @@ class SourceTest extends WP_UnitTestCase {
 				'tax_rate_class'   => '',
 			)
 		);
+
 		$product = $this->simple( 'TAX-1', '100' );
 		$rows    = Source::rows( array( $product->get_id() ) );
 		$this->assertSame( html_entity_decode( wp_strip_all_tags( wc_price( 110 ) ), ENT_QUOTES, 'UTF-8' ), $rows[0]['price'] );
+	}
+
+	public function test_sku_is_read_without_the_view_filter() {
+		$product = $this->simple( 'RAW-1' );
+		$filter  = static fn( $sku ) => $sku . '-VIEW';
+		add_filter( 'woocommerce_product_get_sku', $filter );
+
+		$rows = Source::rows( array( $product->get_id() ) );
+		remove_filter( 'woocommerce_product_get_sku', $filter );
+		$this->assertSame( 'RAW-1', $rows[0]['sku'] );
 	}
 
 	public function test_empty_price_is_empty() {
@@ -138,6 +170,11 @@ class SourceTest extends WP_UnitTestCase {
 		wp_trash_post( $trash->get_id() );
 		$rows = Source::rows( array( $b->get_id(), $trash->get_id(), $page, 999999, $a->get_id() ) );
 		$this->assertSame( array( $b->get_id(), $a->get_id() ), wp_list_pluck( $rows, 'id' ) );
+	}
+
+	public function test_page_and_missing_id_give_no_rows() {
+		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
+		$this->assertSame( array(), Source::rows( array( $page, 999999 ) ) );
 	}
 
 	public function test_gtin_is_read_from_woocommerce() {
