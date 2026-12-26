@@ -162,6 +162,7 @@ Terms. A **label** is one printed cell. A **sheet size** is a row of the table i
 | 10 | `Admin\BulkAction` | The bulk action on the product list (classic and HPOS-free; products only) | 9 |
 | 11 | `Admin\Settings` | Per-user layout, per-layout offsets, defaults | 4 |
 | 12 | `Lifecycle` | Requirement check, uninstall | WordPress |
+| 13 | `Privacy` | Personal-data exporter, eraser and privacy-policy text for `perflabels_prefs` (§13) | 11 |
 
 **Data:**
 
@@ -189,6 +190,7 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 | `src/Print/Page`, `Calibration` | F4, F5 | administrator, shop_manager |
 | `src/Admin/Picker`, `BulkAction`, `Settings` | F1, F2, F5, F6 | administrator, shop_manager |
 | `src/Lifecycle` | §14 | administrator |
+| `src/Privacy` | §13 | administrator |
 
 ## 10. Performance budget
 
