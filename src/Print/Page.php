@@ -167,15 +167,16 @@ final class Page {
 	 * @param array<string,string> $label A built label.
 	 */
 	private static function label( array $label ): string {
-		$html = '<div class="perflabels-name">' . esc_html( $label['name'] ) . '</div>';
+		// dir="auto" lets the browser lay out right-to-left text and cut its ellipsis at the logical end.
+		$html = '<div class="perflabels-name" dir="auto">' . esc_html( $label['name'] ) . '</div>';
 		if ( '' !== $label['price'] ) {
-			$html .= '<div class="perflabels-price">' . esc_html( $label['price'] ) . '</div>';
+			$html .= '<div class="perflabels-price" dir="auto">' . esc_html( $label['price'] ) . '</div>';
 		}
 		if ( '' !== $label['svg'] ) {
 			$html .= '<div class="perflabels-bars">' . $label['svg'] . '</div>'
-				. '<div class="perflabels-sku">' . esc_html( $label['sku'] ) . '</div>';
+				. '<div class="perflabels-sku" dir="auto">' . esc_html( $label['sku'] ) . '</div>';
 		} else {
-			$html .= '<div class="perflabels-sku">' . esc_html( '' !== $label['message'] ? $label['message'] : $label['sku'] ) . '</div>';
+			$html .= '<div class="perflabels-sku" dir="auto">' . esc_html( '' !== $label['message'] ? $label['message'] : $label['sku'] ) . '</div>';
 		}
 		return $html;
 	}
@@ -215,7 +216,8 @@ final class Page {
 		$mm  = static fn( float $value ): string => sprintf( '%.2Fmm', $value );
 		$css = '@page { size: ' . sprintf( '%.2F', $layout['page_w'] ) . 'mm ' . sprintf( '%.2F', $layout['page_h'] ) . 'mm; margin: 0 }'
 			. '*{box-sizing:border-box}body{margin:0;font:3mm/1.2 sans-serif}'
-			. '.perflabels-sheet{position:relative;width:' . $mm( $layout['page_w'] ) . ';height:' . $mm( $layout['page_h'] ) . ';overflow:hidden;break-after:page}'
+			// The sheet is paper: its grid stays physical (mm from the left) even in a right-to-left site.
+			. '.perflabels-sheet{direction:ltr;position:relative;width:' . $mm( $layout['page_w'] ) . ';height:' . $mm( $layout['page_h'] ) . ';overflow:hidden;break-after:page}'
 			. '.perflabels-sheet:last-of-type{break-after:auto}'
 			. '.perflabels-cell{position:absolute;overflow:hidden;break-inside:avoid;padding:1mm}'
 			. '.perflabels-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:bold}'
