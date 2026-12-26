@@ -8,7 +8,7 @@ const PLUGIN = 'performant-product-labels/performant-product-labels';
 
 type Entry = { key: string; label: string };
 
-const OURS: Entry[] = [];
+const OURS: Entry[] = [ { key: 'admin.php?page=wc-admin → admin.php?page=perflabels', label: 'Print labels' } ];
 
 async function menuSnapshot( page: Page ): Promise< Entry[] > {
 	await page.goto( '/wp-admin/index.php' );

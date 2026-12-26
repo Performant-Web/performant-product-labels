@@ -96,4 +96,26 @@ class NoWriteTest extends WP_UnitTestCase {
 		$this->assertSame( $before, $this->snapshot() );
 		$this->assertSame( 0, $fired );
 	}
+
+	public function test_rendering_the_picker_writes_nothing() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$simple = new WC_Product_Simple();
+		$simple->set_name( 'Picker simple' );
+		$simple->set_sku( 'NWP-1' );
+		$simple->set_regular_price( '9' );
+		$simple->save();
+
+		$before = $this->snapshot();
+		$_GET   = array(
+			'ids' => (string) $simple->get_id(),
+			's'   => 'NWP',
+		);
+		ob_start();
+		\Performant\ProductLabels\Admin\Picker::render();
+		$html = ob_get_clean();
+		$_GET = array();
+
+		$this->assertStringContainsString( 'NWP-1', $html );
+		$this->assertSame( $before, $this->snapshot() );
+	}
 }
