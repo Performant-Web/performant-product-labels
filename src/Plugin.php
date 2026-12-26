@@ -35,6 +35,7 @@ final class Plugin {
 			Print\Page::register();
 			Print\Calibration::register();
 			Admin\Picker::register();
+			Admin\BulkAction::register();
 			Admin\Settings::register();
 		}
 

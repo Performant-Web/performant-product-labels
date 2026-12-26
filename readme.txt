@@ -18,3 +18,4 @@ Performant Product Labels for WooCommerce is in development and not yet released
 = 0.1.0 =
 * In development.
 * Added the WooCommerce → Print labels screen: search, pick, count, options and Print.
+* Added a "Print labels" bulk action on the product list, which opens the Print labels screen with the selected products.
