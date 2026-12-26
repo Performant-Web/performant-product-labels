@@ -11,6 +11,7 @@
 namespace Performant\ProductLabels\Tests;
 
 use Performant\ProductLabels\Barcode\Code128;
+use Performant\ProductLabels\Barcode\Code39;
 use Performant\ProductLabels\Barcode\Ean13;
 use Performant\ProductLabels\Barcode\Svg;
 use PHPUnit\Framework\TestCase;
@@ -25,8 +26,9 @@ class EncoderBenchmarkTest extends TestCase {
 	/** Budget from SPEC §10, in milliseconds of PHP time. */
 	private const BUDGET_MS = 200;
 
-	private const CODE128_COUNT = 250;
-	private const EAN13_COUNT   = 250;
+	private const CODE128_COUNT = 170;
+	private const EAN13_COUNT   = 165;
+	private const CODE39_COUNT  = 165;
 
 	/**
 	 * SKUs of 8 to 20 printable ASCII characters, built from the index so the list is fixed.
@@ -40,6 +42,24 @@ class EncoderBenchmarkTest extends TestCase {
 			$sku    = '';
 			for ( $j = 0; $j < $length; $j++ ) {
 				$sku .= chr( 32 + ( ( $i * 31 + $j * 7 ) % 95 ) );
+			}
+			$skus[] = $sku;
+		}
+		return $skus;
+	}
+
+	/**
+	 * Code 39 SKUs of 8 to 20 characters from the 43-character set, built from the index.
+	 *
+	 * @return list<string>
+	 */
+	private static function code39_skus(): array {
+		$set  = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%';
+		$skus = array();
+		for ( $i = 0; $i < self::CODE39_COUNT; $i++ ) {
+			$sku = '';
+			for ( $j = 0, $n = 8 + ( $i % 13 ); $j < $n; $j++ ) {
+				$sku .= $set[ ( $i * 31 + $j * 7 ) % 43 ];
 			}
 			$skus[] = $sku;
 		}
@@ -73,6 +93,9 @@ class EncoderBenchmarkTest extends TestCase {
 		}
 		foreach ( $gtins as $gtin ) {
 			$bytes += strlen( Svg::render( Ean13::encode( $gtin ), Ean13::QUIET_LEFT, Ean13::QUIET_RIGHT ) );
+		}
+		foreach ( self::code39_skus() as $sku ) {
+			$bytes += strlen( Svg::render( Code39::encode( $sku ), Code39::QUIET_ZONE, Code39::QUIET_ZONE ) );
 		}
 		$elapsed_ms = ( hrtime( true ) - $start ) / 1e6;
 
