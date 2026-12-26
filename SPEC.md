@@ -170,6 +170,7 @@ Terms. A **label** is one printed cell. A **sheet size** is a row of the table i
 | Last layout, show price, barcode type, barcode source | user meta `perflabels_prefs` | A4 default layout, price off, Code 128, SKU | Yes |
 | Offsets per layout | option `perflabels_offsets` (layout id → x, y in mm) | 0, 0 | Yes |
 | Add the check digit | within `perflabels_prefs` | off | Yes |
+| Keep print settings when the plugin is deleted | option `perflabels_keep_data` (`'1'` when ticked, absent otherwise; not autoloaded), a box in the printer offset form | off | Yes, unless ticked |
 
 No custom tables, no cron, no transients, no post meta of ours. Nothing is written to products.
 
@@ -237,17 +238,17 @@ Edge cases to test: a SKU of 1 character and of 80 characters; a SKU with spaces
 
 ## 14. Install, upgrade, deactivate, uninstall
 
-- **Install:** a requirement check that shows a notice and does nothing else when WooCommerce is missing or too old. Nothing is created.
+- **Install:** a requirement check that shows a notice on the Plugins screen and does nothing else when WooCommerce is missing or older than the header's `WC requires at least` (11.2). Nothing is created.
 - **Upgrade:** option and meta keys never change name; a later version adds, never renames.
 - **Deactivate:** nothing to clean; data is kept.
-- **Uninstall:** removes `perflabels_offsets` and the user meta `perflabels_prefs`. Products are never touched. (Whether a "Keep data" box is needed for so little data: §15 item 4.)
+- **Uninstall:** removes `perflabels_offsets`, `perflabels_keep_data` and the user meta `perflabels_prefs`, unless "Keep print settings when the plugin is deleted" is ticked. Multisite: each site follows its own box; the user meta (network-wide) is kept if any site's box is ticked. Products are never touched.
 
 ## 15. Open questions
 
 1. Whether the SVG should be shown in the preview with the same CSS as print. Resolved by the developer in the first PR.
 2. Whether the current WooCommerce release provides a GTIN field, its meta key and getter, and how EAN for WooCommerce stores its number. The developer checks and records it in the issue's Decisions block; if found, "GTIN" becomes a barcode source (F3), else SKU only.
 3. The sheet-size table values (§9) against the makers' published templates, and which sizes to ship. The developer verifies and records them.
-4. Whether a "Keep data on uninstall" box is worth it. The planner records it.
+4. Whether a "Keep data on uninstall" box is worth it. Provisional (planner, 2026-12-26, #25): yes, a box in the printer offset form, off by default (§9 Data, §14).
 5. Whether UPC-A is added as EAN-13 with a leading zero. The developer decides with a test table.
 
 ## 16. Sources
