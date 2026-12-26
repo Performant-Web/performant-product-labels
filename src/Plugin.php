@@ -23,7 +23,21 @@ final class Plugin {
 	 * Hook everything up, once.
 	 */
 	public static function boot(): void {
+		self::start( defined( 'WC_VERSION' ) ? (string) WC_VERSION : null );
+	}
+
+	/**
+	 * Hook everything up for the given WooCommerce version, once; with WooCommerce missing or too old,
+	 * only the notice on the Plugins screen (SPEC §14).
+	 *
+	 * @param string|null $wc_version Running WooCommerce version, or null when it isn't loaded.
+	 */
+	public static function start( ?string $wc_version ): void {
 		if ( self::$booted ) {
+			return;
+		}
+		if ( array() !== Requirements::wc_unmet( $wc_version ) ) {
+			add_action( 'admin_notices', array( Requirements::class, 'render_wc_notice' ) );
 			return;
 		}
 		self::$booted = true;

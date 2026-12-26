@@ -51,6 +51,7 @@ class OffsetTest extends WP_UnitTestCase {
 			wp_roles()->for_site();
 		}
 		delete_option( 'perflabels_offsets' );
+		delete_option( 'perflabels_keep_data' );
 	}
 
 	/**
@@ -157,5 +158,33 @@ class OffsetTest extends WP_UnitTestCase {
 		ob_start();
 		Settings::render_offsets( 'a4-3x8' );
 		$this->assertStringContainsString( 'name="x"', ob_get_clean() );
+	}
+
+	public function test_ticking_keep_data_stores_one_unautoloaded(): void {
+		$this->as_role( 'shop_manager' );
+		Settings::response( $this->request( array( 'keep_data' => '1' ) ) );
+		$this->assertSame( '1', get_option( 'perflabels_keep_data' ) );
+		global $wpdb;
+		$this->assertContains( $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", 'perflabels_keep_data' ) ), array( 'no', 'off' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function test_unticking_keep_data_deletes_it(): void {
+		$this->as_role( 'shop_manager' );
+		update_option( 'perflabels_keep_data', '1', false );
+		Settings::response( $this->request() );
+		$this->assertFalse( get_option( 'perflabels_keep_data' ) );
+	}
+
+	public function test_the_keep_data_box_reflects_the_option(): void {
+		$this->as_role( 'shop_manager' );
+		ob_start();
+		Settings::render_offsets( 'a4-3x8' );
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'Keep print settings when the plugin is deleted', $html );
+		$this->assertStringNotContainsString( 'checked', $html );
+		update_option( 'perflabels_keep_data', '1', false );
+		ob_start();
+		Settings::render_offsets( 'a4-3x8' );
+		$this->assertStringContainsString( "checked='checked'", (string) ob_get_clean() );
 	}
 }
