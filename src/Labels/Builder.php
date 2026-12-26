@@ -78,7 +78,7 @@ final class Builder {
 	}
 
 	/** The label cap after the filter, kept between 1 and 2000. */
-	private static function cap(): int {
+	public static function cap(): int {
 		return max( 1, min( self::HARD_CAP, (int) apply_filters( 'perflabels_max_labels', self::DEFAULT_CAP ) ) );
 	}
 
