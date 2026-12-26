@@ -31,6 +31,9 @@ final class Plugin {
 		// The action fires only when WooCommerce is active, at its init, which comes after plugins_loaded.
 		add_action( 'before_woocommerce_init', array( self::class, 'declare_woocommerce_compatibility' ) );
 
+		// Unconditional: export and erase requests can run outside wp-admin; the callbacks do the work.
+		Privacy::register();
+
 		if ( is_admin() ) {
 			Print\Page::register();
 			Print\Calibration::register();
