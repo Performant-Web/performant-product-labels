@@ -67,6 +67,7 @@ final class Picker {
 		} else {
 			echo '<p>' . esc_html__( 'Pick products to print labels', 'performant-product-labels' ) . '</p>';
 		}
+		Diagnostics::render();
 		echo '</div>';
 	}
 

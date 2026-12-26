@@ -58,6 +58,15 @@ final class Table {
 	}
 
 	/**
+	 * How many rows the perflabels_layouts filter returned that were dropped as invalid (or duplicates).
+	 * Zero when the filter returned something that is not a list.
+	 */
+	public static function ignored_count(): int {
+		$rows = apply_filters( 'perflabels_layouts', self::built_in() );
+		return is_array( $rows ) ? max( 0, count( $rows ) - count( self::all() ) ) : 0;
+	}
+
+	/**
 	 * One row by id.
 	 *
 	 * @param string $id Row id, e.g. 'a4-3x8'.
