@@ -125,6 +125,34 @@ class SourceTest extends WP_UnitTestCase {
 		$this->assertSame( '', Source::rows( array( $product->get_id() ) )[0]['price'] );
 	}
 
+	public function test_price_of_zero_prints_the_formatted_zero_not_an_empty_price() {
+		$product = $this->simple( 'ZERO-1', '0' );
+		$this->assertSame(
+			html_entity_decode( wp_strip_all_tags( wc_price( 0 ) ), ENT_QUOTES, 'UTF-8' ),
+			Source::rows( array( $product->get_id() ) )[0]['price']
+		);
+		$this->assertNotSame( '', Source::rows( array( $product->get_id() ) )[0]['price'] );
+	}
+
+	public function test_thirty_variations_give_thirty_rows_with_their_own_skus_in_menu_order() {
+		$parent = new WC_Product_Variable();
+		$parent->set_name( 'Big shirt' );
+		$parent->save();
+		$expected = array();
+		for ( $i = 0; $i < 30; $i++ ) {
+			$variation = new WC_Product_Variation();
+			$variation->set_parent_id( $parent->get_id() );
+			$variation->set_sku( sprintf( 'BIG-%02d', $i ) );
+			$variation->set_regular_price( '5' );
+			$variation->set_menu_order( 30 - $i ); // Menu order runs opposite to creation order, so the sort is tested.
+			$variation->save();
+			array_unshift( $expected, sprintf( 'BIG-%02d', $i ) );
+		}
+		$rows = Source::rows( array( $parent->get_id() ) );
+		$this->assertCount( 30, $rows );
+		$this->assertSame( $expected, wp_list_pluck( $rows, 'sku' ) );
+	}
+
 	public function test_variable_product_without_sku_gives_only_variations() {
 		list( $parent, $children ) = $this->variable();
 		$rows                      = Source::rows( array( $parent ) );

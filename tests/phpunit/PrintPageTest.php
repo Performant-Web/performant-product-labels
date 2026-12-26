@@ -109,6 +109,44 @@ class PrintPageTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( '<b>', $html );
 	}
 
+	public function test_right_to_left_and_emoji_names_are_whole_and_their_text_direction_is_auto(): void {
+		$layout = Table::get( 'a4-3x8' );
+		$rtl    = 'מדבקה עם שם ארוך מאוד לבדיקה';
+		$emoji  = 'Mug ☕ 🍵';
+		$html   = Page::render( $this->built( 1, $layout, $rtl ), $layout, 0.0, 0.0 );
+		$this->assertStringContainsString( '<div class="perflabels-name" dir="auto">' . esc_html( $rtl ) . '</div>', $html );
+		$this->assertStringContainsString( '<div class="perflabels-sku" dir="auto">A1</div>', $html );
+
+		$html = Page::render( $this->built( 1, $layout, $emoji ), $layout, 0.0, 0.0 );
+		$this->assertStringContainsString( '<div class="perflabels-name" dir="auto">Mug ☕ 🍵</div>', $html );
+	}
+
+	public function test_price_text_is_auto_direction_too(): void {
+		$layout = Table::get( 'a4-3x8' );
+
+		$built = $this->built( 1, $layout );
+
+		$built['pages'][0][0]['price'] = '$0.00';
+		$this->assertStringContainsString( '<div class="perflabels-price" dir="auto">$0.00</div>', Page::render( $built, $layout, 0.0, 0.0 ) );
+	}
+
+	public function test_sheet_grid_stays_physical_in_a_right_to_left_site(): void {
+		global $wp_locale;
+		$layout = Table::get( 'a4-3x8' );
+		$ltr    = Page::css( $layout, 0.0, 0.0 );
+		$this->assertStringContainsString( '.perflabels-sheet{direction:ltr;', $ltr );
+
+		$previous = $wp_locale->text_direction;
+
+		$wp_locale->text_direction = 'rtl';
+		try {
+			$this->assertTrue( is_rtl() );
+			$this->assertSame( $ltr, Page::css( $layout, 0.0, 0.0 ) );
+		} finally {
+			$wp_locale->text_direction = $previous;
+		}
+	}
+
 	public function test_left_out_line_states_the_numbers(): void {
 		$layout = Table::get( 'a4-3x8' );
 		$html   = Page::render( $this->built( 500, $layout, 'T', 120 ), $layout, 0.0, 0.0 );
