@@ -1,0 +1,86 @@
+<?php
+/**
+ * Encoder benchmark (SPEC §10): 500 barcodes in under 200 ms of PHP time.
+ *
+ * Kept out of the PR gate: phpunit.xml.dist excludes the benchmark group. Run it in the dev
+ * stack with `vendor/bin/phpunit --group benchmark`.
+ *
+ * @package Performant\ProductLabels
+ */
+
+namespace Performant\ProductLabels\Tests;
+
+use Performant\ProductLabels\Barcode\Code128;
+use Performant\ProductLabels\Barcode\Ean13;
+use Performant\ProductLabels\Barcode\Svg;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Times Code128 and EAN-13 encode plus SVG render for 500 fixed inputs.
+ *
+ * @group benchmark
+ */
+class EncoderBenchmarkTest extends TestCase {
+
+	/** Budget from SPEC §10, in milliseconds of PHP time. */
+	private const BUDGET_MS = 200;
+
+	private const CODE128_COUNT = 250;
+	private const EAN13_COUNT   = 250;
+
+	/**
+	 * SKUs of 8 to 20 printable ASCII characters, built from the index so the list is fixed.
+	 *
+	 * @return list<string>
+	 */
+	private static function skus(): array {
+		$skus = array();
+		for ( $i = 0; $i < self::CODE128_COUNT; $i++ ) {
+			$length = 8 + ( $i % 13 );
+			$sku    = '';
+			for ( $j = 0; $j < $length; $j++ ) {
+				$sku .= chr( 32 + ( ( $i * 31 + $j * 7 ) % 95 ) );
+			}
+			$skus[] = $sku;
+		}
+		return $skus;
+	}
+
+	/**
+	 * Valid GTIN-13 values built from fixed twelve-digit prefixes.
+	 *
+	 * @return list<string>
+	 */
+	private static function gtins(): array {
+		$gtins = array();
+		for ( $i = 0; $i < self::EAN13_COUNT; $i++ ) {
+			$gtins[] = Ean13::with_check_digit( sprintf( '%012d', 400000000000 + $i * 7919 ) );
+		}
+		return $gtins;
+	}
+
+	/**
+	 * 500 barcodes encode and render within the SPEC §10 budget; the measured time is in the message.
+	 */
+	public function test_five_hundred_barcodes_encode_and_render_under_the_budget() {
+		$skus  = self::skus();
+		$gtins = self::gtins();
+
+		$start = hrtime( true );
+		$bytes = 0;
+		foreach ( $skus as $sku ) {
+			$bytes += strlen( Svg::render( Code128::encode( $sku ), Code128::QUIET_ZONE, Code128::QUIET_ZONE ) );
+		}
+		foreach ( $gtins as $gtin ) {
+			$bytes += strlen( Svg::render( Ean13::encode( $gtin ), Ean13::QUIET_LEFT, Ean13::QUIET_RIGHT ) );
+		}
+		$elapsed_ms = ( hrtime( true ) - $start ) / 1e6;
+
+		$this->assertGreaterThan( 0, $bytes );
+		$this->assertLessThan(
+			self::BUDGET_MS,
+			$elapsed_ms,
+			sprintf( 'Encoder took %.2f ms for 500 barcodes; budget is %d ms.', $elapsed_ms, self::BUDGET_MS )
+		);
+	}
+}
