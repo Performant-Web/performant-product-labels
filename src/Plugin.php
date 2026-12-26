@@ -34,6 +34,7 @@ final class Plugin {
 		if ( is_admin() ) {
 			Print\Page::register();
 			Print\Calibration::register();
+			Admin\Settings::register();
 		}
 
 		/**

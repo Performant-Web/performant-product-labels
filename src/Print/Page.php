@@ -7,6 +7,7 @@
 
 namespace Performant\ProductLabels\Print; // phpcs:ignore PHPCompatibility.Keywords.ForbiddenNames -- SPEC §9 names it Print\Page; PHP 8 allows it.
 
+use Performant\ProductLabels\Admin\Settings;
 use Performant\ProductLabels\Labels\Builder;
 use Performant\ProductLabels\Layouts\Table;
 
@@ -18,9 +19,6 @@ final class Page {
 
 	/** Action name, and the nonce action. */
 	public const ACTION = 'perflabels_print';
-
-	/** Largest offset either way, in millimetres. */
-	private const MAX_OFFSET = 10.0;
 
 	/** Hook the print request, for logged-in users only. */
 	public static function register(): void {
@@ -66,10 +64,21 @@ final class Page {
 			return self::fail( 400, __( 'Pick products to print labels.', 'performant-product-labels' ) );
 		}
 
-		$offsets = self::offsets( $layout['id'] );
+		Settings::save_prefs(
+			get_current_user_id(),
+			array(
+				'layout'      => $layout['id'],
+				'price'       => $options['price'],
+				'type'        => $options['type'],
+				'source'      => $options['source'],
+				'check_digit' => $options['check_digit'],
+			)
+		);
+
+		$offsets = Settings::offset( $layout['id'] );
 		return array(
 			'status' => 200,
-			'body'   => self::render( Builder::build( $picks, $options, $layout ), $layout, $offsets[0], $offsets[1] ),
+			'body'   => self::render( Builder::build( $picks, $options, $layout ), $layout, $offsets['x'], $offsets['y'] ),
 		);
 	}
 
@@ -125,22 +134,6 @@ final class Page {
 			}
 		}
 		return $picks;
-	}
-
-	/**
-	 * Stored offsets for a layout, each clamped to ±10 mm (Admin\Settings stores them).
-	 *
-	 * @param string $layout_id Layout id.
-	 * @return array{0:float,1:float} x and y.
-	 */
-	public static function offsets( string $layout_id ): array {
-		$all = get_option( 'perflabels_offsets', array() );
-		$one = is_array( $all ) && is_array( $all[ $layout_id ] ?? null ) ? array_values( $all[ $layout_id ] ) : array();
-		$out = array();
-		foreach ( array( 0, 1 ) as $i ) {
-			$out[] = max( -self::MAX_OFFSET, min( self::MAX_OFFSET, (float) ( is_scalar( $one[ $i ] ?? null ) ? $one[ $i ] : 0 ) ) );
-		}
-		return $out;
 	}
 
 	/**

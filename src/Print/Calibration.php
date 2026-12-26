@@ -7,6 +7,7 @@
 
 namespace Performant\ProductLabels\Print; // phpcs:ignore PHPCompatibility.Keywords.ForbiddenNames -- SPEC §9 names it Print\Calibration; PHP 8 allows it.
 
+use Performant\ProductLabels\Admin\Settings;
 use Performant\ProductLabels\Layouts\Table;
 
 /**
@@ -70,10 +71,10 @@ final class Calibration {
 			);
 		}
 
-		$offsets = Page::offsets( $layout['id'] );
+		$offsets = Settings::offset( $layout['id'] );
 		return array(
 			'status' => 200,
-			'body'   => self::render( $layout, $offsets[0], $offsets[1] ),
+			'body'   => self::render( $layout, $offsets['x'], $offsets['y'] ),
 		);
 	}
 
