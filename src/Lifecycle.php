@@ -37,7 +37,8 @@ final class Lifecycle {
 		}
 
 		if ( ! $kept ) {
-			delete_metadata( 'user', 0, Settings::PREFS_KEY, '', true );
+			$prefs_meta = Settings::PREFS_KEY;
+			delete_metadata( 'user', 0, $prefs_meta, '', true );
 		}
 	}
 
