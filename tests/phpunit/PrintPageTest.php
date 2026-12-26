@@ -1,0 +1,142 @@
+<?php
+/**
+ * Tests for Print\Page: sheets, CSS against the table, self-containment, left-out line and the budget.
+ *
+ * @package Performant\ProductLabels
+ */
+
+namespace Performant\ProductLabels\Tests;
+
+use Performant\ProductLabels\Layouts\Table;
+use Performant\ProductLabels\Print\Page;
+use WC_Product_Simple;
+use WP_UnitTestCase;
+
+/**
+ * Covers Print\Page::render() and css().
+ */
+class PrintPageTest extends WP_UnitTestCase {
+
+	public function set_up() {
+		parent::set_up();
+		if ( class_exists( 'WC_Install' ) ) {
+			// The test suite resets roles; WooCommerce grants edit_products to shop managers and administrators.
+			\WC_Install::create_roles();
+			wp_roles()->for_site();
+		}
+	}
+
+	/**
+	 * A built result with the given labels, paged for the layout.
+	 *
+	 * @param int                 $count  Labels.
+	 * @param array<string,mixed> $layout Layout row.
+	 * @param string              $name   Product name.
+	 * @param int                 $left   Left out.
+	 * @return array<string,mixed>
+	 */
+	private function built( int $count, array $layout, string $name = 'Thing', int $left = 0 ): array {
+		$label = array(
+			'name'    => $name,
+			'sku'     => 'A1',
+			'price'   => '',
+			'svg'     => '<svg></svg>',
+			'message' => '',
+		);
+		return array(
+			'pages'    => array_chunk( array_fill( 0, $count, $label ), Table::cells_per_page( $layout ) ),
+			'total'    => $count + $left,
+			'printed'  => $count,
+			'left_out' => $left,
+		);
+	}
+
+	public function test_thirty_labels_make_two_sheets_of_21_and_9(): void {
+		$layout = Table::get( 'a4-3x8' );
+		$layout = array_merge( $layout, array( 'rows' => 7 ) ); // 21 cells.
+		$html   = Page::render( $this->built( 30, $layout ), $layout, 0.0, 0.0 );
+		$this->assertSame( 2, substr_count( $html, '<section class="perflabels-sheet">' ) );
+		$sheets = explode( '<section class="perflabels-sheet">', $html );
+		$this->assertSame( 21, substr_count( $sheets[1], 'class="perflabels-cell' ) );
+		$this->assertSame( 9, substr_count( $sheets[2], 'class="perflabels-cell' ) );
+	}
+
+	public function test_css_matches_the_table_for_every_layout(): void {
+		foreach ( Table::all() as $id => $layout ) {
+			$css = Page::css( $layout, 0.0, 0.0 );
+			$this->assertStringContainsString( sprintf( '@page { size: %.2Fmm %.2Fmm', $layout['page_w'], $layout['page_h'] ), $css, $id );
+			$last  = Table::cells_per_page( $layout ) - 1;
+			$cells = array(
+				0     => array( $layout['margin_left'], $layout['margin_top'] ),
+				$last => array(
+					$layout['margin_left'] + ( $last % $layout['cols'] ) * ( $layout['cell_w'] + $layout['gap_x'] ),
+					$layout['margin_top'] + intdiv( $last, $layout['cols'] ) * ( $layout['cell_h'] + $layout['gap_y'] ),
+				),
+			);
+			foreach ( $cells as $i => $pos ) {
+				$this->assertStringContainsString(
+					sprintf( '.perflabels-cell.c%d{left:%.2Fmm;top:%.2Fmm;width:%.2Fmm;height:%.2Fmm}', $i, $pos[0], $pos[1], $layout['cell_w'], $layout['cell_h'] ),
+					$css,
+					"$id cell $i"
+				);
+			}
+		}
+	}
+
+	public function test_document_is_self_contained_and_hides_the_toolbar_in_print(): void {
+		$layout = Table::get( 'a4-3x8' );
+		$html   = Page::render( $this->built( 2, $layout ), $layout, 0.0, 0.0 );
+		$this->assertStringNotContainsString( '<link', $html );
+		$this->assertDoesNotMatchRegularExpression( '/src="?http/', $html );
+		$this->assertStringNotContainsString( 'wp-includes', $html );
+		$this->assertStringContainsString( '@media print{.perflabels-toolbar{display:none}}', $html );
+		$this->assertSame( 1, substr_count( $html, 'outline:1px dashed' ) );
+		$this->assertGreaterThan( strpos( $html, '@media screen' ), strpos( $html, 'outline:1px dashed' ) );
+		$this->assertLessThan( strpos( $html, '@media print' ), strpos( $html, 'outline:1px dashed' ) );
+	}
+
+	public function test_long_names_are_one_line_with_an_ellipsis_and_markup_is_escaped(): void {
+		$layout = Table::get( 'a4-3x8' );
+		$html   = Page::render( $this->built( 1, $layout, str_repeat( 'x', 200 ) . '<b>bold</b>' ), $layout, 0.0, 0.0 );
+		$this->assertSame( 1, substr_count( $html, 'class="perflabels-cell' ) );
+		$this->assertStringContainsString( 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis', $html );
+		$this->assertStringContainsString( '&lt;b&gt;bold&lt;/b&gt;', $html );
+		$this->assertStringNotContainsString( '<b>', $html );
+	}
+
+	public function test_left_out_line_states_the_numbers(): void {
+		$layout = Table::get( 'a4-3x8' );
+		$html   = Page::render( $this->built( 500, $layout, 'T', 120 ), $layout, 0.0, 0.0 );
+		$this->assertStringContainsString( '500 of 620 labels are on this page. Print these, then print the remaining 120', $html );
+	}
+
+	public function test_500_labels_from_250_products_stay_in_budget(): void {
+		global $wpdb;
+		if ( ! class_exists( 'WC_Product_Simple' ) ) {
+			$this->markTestSkipped( 'WooCommerce is not active.' );
+		}
+		$picks = array();
+		for ( $i = 0; $i < 250; $i++ ) {
+			$product = new WC_Product_Simple();
+			$product->set_name( "Item $i" );
+			$product->set_sku( "SKU-$i" );
+			$product->set_regular_price( '9.99' );
+			$product->save();
+			$picks[ $product->get_id() ] = 2;
+		}
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$before   = $wpdb->num_queries;
+		$response = Page::response(
+			array(
+				'_wpnonce' => wp_create_nonce( Page::ACTION ),
+				'layout'   => 'a4-3x8',
+				'picks'    => $picks,
+				'price'    => '1',
+			)
+		);
+		$this->assertSame( 200, $response['status'] );
+		$this->assertLessThanOrEqual( 9 + 4, $wpdb->num_queries - $before ); // Nonce and capability checks read the user once.
+		$this->assertLessThanOrEqual( 3145728, strlen( $response['body'] ) );
+		$this->assertSame( 500, substr_count( $response['body'], '<div class="perflabels-cell' ) );
+	}
+}
