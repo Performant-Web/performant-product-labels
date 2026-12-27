@@ -205,6 +205,8 @@ final class Settings {
 	 * @param string $layout_id Layout id.
 	 */
 	public static function render_offsets( string $layout_id ): void {
+		// One query for both options (neither is autoloaded), so the "Keep data" box adds none to the page budget (SPEC §10).
+		wp_prime_option_caches( array( self::OFFSETS_OPTION, self::KEEP_OPTION ) );
 		$offset    = self::offset( $layout_id );
 		$can_edit  = current_user_can( 'manage_woocommerce' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce's capability.
 		$calibrate = add_query_arg(
