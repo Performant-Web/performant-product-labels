@@ -48,6 +48,17 @@ final class Settings {
 	}
 
 	/**
+	 * Whether the user's stored layout is no longer in the table (so prefs() fell back to the default).
+	 *
+	 * @param int $user_id User id.
+	 */
+	public static function layout_missing( int $user_id ): bool {
+		$stored = get_user_meta( $user_id, self::PREFS_KEY, true );
+		$layout = is_array( $stored ) ? ( $stored['layout'] ?? '' ) : '';
+		return is_string( $layout ) && '' !== $layout && null === Table::get( $layout );
+	}
+
+	/**
 	 * Validate and store a user's preferences; writes only when they changed. Never stores per_stock (a one-off preset).
 	 *
 	 * @param int                 $user_id User id.

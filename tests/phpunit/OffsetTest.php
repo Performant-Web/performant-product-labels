@@ -151,6 +151,24 @@ class OffsetTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Calibration page', $html );
 	}
 
+	public function test_a_new_roll_row_takes_an_offset_from_a_manager_only(): void {
+		$this->as_role( 'shop_manager' );
+		$this->assertSame( 302, Settings::response( $this->request( array( 'layout' => 'roll-40x30' ) ) )['status'] );
+		$this->assertSame( 1.5, Settings::offset( 'roll-40x30' )['x'] );
+
+		$before = get_option( 'perflabels_offsets' );
+		$this->as_role( 'subscriber' );
+		wp_get_current_user()->add_cap( 'edit_products' );
+		$request = $this->request(
+			array(
+				'layout' => 'roll-40x30',
+				'x'      => '5',
+			)
+		);
+		$this->assertSame( 403, Settings::response( $request )['status'] );
+		$this->assertSame( $before, get_option( 'perflabels_offsets' ) );
+	}
+
 	public function test_a_missing_nonce_gets_403(): void {
 		$this->as_role( 'shop_manager' );
 		$this->assertSame( 403, Settings::response( $this->request( array( '_wpnonce' => '' ) ) )['status'] );

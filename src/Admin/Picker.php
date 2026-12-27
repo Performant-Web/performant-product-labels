@@ -46,6 +46,9 @@ final class Picker {
 		$query = wp_unslash( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen; nothing is changed.
 		echo '<div class="wrap"><h1>' . esc_html__( 'Print labels', 'performant-product-labels' ) . '</h1>';
 		self::notice( $query );
+		if ( Settings::layout_missing( get_current_user_id() ) ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'The layout you used last is no longer available, so the default layout is selected.', 'performant-product-labels' ) . '</p></div>';
+		}
 
 		$cap = Builder::cap();
 		$ids = self::ids( $query['ids'] ?? '' );

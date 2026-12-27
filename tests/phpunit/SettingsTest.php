@@ -8,6 +8,7 @@
 namespace Performant\ProductLabels\Tests;
 
 use Performant\ProductLabels\Admin\Settings;
+use Performant\ProductLabels\Layouts\Table;
 use Performant\ProductLabels\Print\Page;
 use WP_UnitTestCase;
 
@@ -46,6 +47,30 @@ class SettingsTest extends WP_UnitTestCase {
 
 	public function test_a_new_user_gets_the_defaults(): void {
 		$this->assertSame( $this->defaults(), Settings::prefs( $this->user ) );
+	}
+
+	public function test_a_removed_layout_is_reported_and_nothing_is_deleted(): void {
+		$stored           = $this->defaults();
+		$stored['layout'] = 'roll-gone';
+		update_user_meta( $this->user, 'perflabels_prefs', $stored );
+		$offsets = array(
+			'roll-gone' => array(
+				'x' => 1.0,
+				'y' => 2.0,
+			),
+		);
+		update_option( 'perflabels_offsets', $offsets );
+
+		$this->assertSame( Table::DEFAULT, Settings::prefs( $this->user )['layout'] );
+		$this->assertTrue( Settings::layout_missing( $this->user ) );
+		$this->assertSame( $stored, get_user_meta( $this->user, 'perflabels_prefs', true ) );
+		$this->assertSame( $offsets, get_option( 'perflabels_offsets' ) );
+	}
+
+	public function test_a_known_layout_is_not_missing(): void {
+		$this->assertFalse( Settings::layout_missing( $this->user ) );
+		Settings::save_prefs( $this->user, array( 'layout' => 'roll-40x30' ) );
+		$this->assertFalse( Settings::layout_missing( $this->user ) );
 	}
 
 	public function test_a_print_remembers_the_choices_but_not_per_stock(): void {

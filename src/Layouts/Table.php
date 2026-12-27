@@ -167,7 +167,7 @@ final class Table {
 	}
 
 	/**
-	 * The six built-in rows, in the order SPEC §9 lists them, keyed by id.
+	 * The eight built-in rows, in the order SPEC §9 lists them, keyed by id.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -277,6 +277,37 @@ final class Table {
 				'rows'        => 1,
 				'cell_w'      => 50.0,
 				'cell_h'      => 25.0,
+				'margin_top'  => 0.0,
+				'margin_left' => 0.0,
+				'gap_x'       => 0.0,
+				'gap_y'       => 0.0,
+				'roll'        => true,
+			),
+			// Starting values (SPEC §15 item 6); not checked against a maker's published roll size.
+			array(
+				'id'          => 'roll-40x30',
+				'label'       => __( 'Roll, 40 × 30 mm (one label per page)', 'performant-product-labels' ),
+				'page_w'      => 40.0,
+				'page_h'      => 30.0,
+				'cols'        => 1,
+				'rows'        => 1,
+				'cell_w'      => 40.0,
+				'cell_h'      => 30.0,
+				'margin_top'  => 0.0,
+				'margin_left' => 0.0,
+				'gap_x'       => 0.0,
+				'gap_y'       => 0.0,
+				'roll'        => true,
+			),
+			array(
+				'id'          => 'roll-100x50',
+				'label'       => __( 'Roll, 100 × 50 mm (one label per page)', 'performant-product-labels' ),
+				'page_w'      => 100.0,
+				'page_h'      => 50.0,
+				'cols'        => 1,
+				'rows'        => 1,
+				'cell_w'      => 100.0,
+				'cell_h'      => 50.0,
 				'margin_top'  => 0.0,
 				'margin_left' => 0.0,
 				'gap_x'       => 0.0,

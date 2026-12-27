@@ -157,11 +157,29 @@ class PickerTest extends WP_UnitTestCase {
 
 		$this->assertMatchesRegularExpression( '/<option value="a4-2x7" selected/', $html );
 		$this->assertMatchesRegularExpression( '/value="ean13" checked/', $html );
-		$this->assertCount( 6, \Performant\ProductLabels\Layouts\Table::all() );
+		$this->assertCount( 8, \Performant\ProductLabels\Layouts\Table::all() );
 		foreach ( \Performant\ProductLabels\Layouts\Table::all() as $layout ) {
 			$this->assertStringContainsString( esc_html( $layout['label'] ), $html );
 		}
 		$this->assertStringContainsString( 'A4, 2 × 7 (99.1 × 38.1 mm)', $html );
+	}
+
+	public function test_a_removed_layout_shows_the_notice_and_selects_the_default() {
+		$id = $this->simple( 'Gone', 'PK-GONE' );
+		update_user_meta( get_current_user_id(), 'perflabels_prefs', array( 'layout' => 'roll-gone' ) );
+		$html = $this->screen( array( 'ids' => (string) $id ) );
+
+		$this->assertStringContainsString( 'The layout you used last is no longer available, so the default layout is selected.', $html );
+		$this->assertStringContainsString( 'notice notice-warning inline', $html );
+		$this->assertMatchesRegularExpression( '/<option value="a4-3x8" selected/', $html );
+	}
+
+	public function test_a_known_layout_shows_no_missing_layout_notice() {
+		$id = $this->simple( 'Here', 'PK-HERE' );
+		Settings::save_prefs( get_current_user_id(), array( 'layout' => 'roll-40x30' ) );
+		$html = $this->screen( array( 'ids' => (string) $id ) );
+
+		$this->assertStringNotContainsString( 'no longer available', $html );
 	}
 
 	public function test_form_posts_to_print_with_nonce_in_new_tab() {

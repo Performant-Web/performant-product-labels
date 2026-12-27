@@ -15,8 +15,8 @@ use WP_UnitTestCase;
  */
 class LayoutsTest extends WP_UnitTestCase {
 
-	/** The six built-in ids, in the order SPEC §9 lists them. */
-	private const IDS = array( 'a4-3x8', 'a4-2x7', 'a4-4x11', 'letter-3x10', 'letter-2x5', 'roll-50x25' );
+	/** The eight built-in ids, in the order SPEC §9 lists them. */
+	private const IDS = array( 'a4-3x8', 'a4-2x7', 'a4-4x11', 'letter-3x10', 'letter-2x5', 'roll-50x25', 'roll-40x30', 'roll-100x50' );
 
 	public function tear_down() {
 		remove_all_filters( 'perflabels_layouts' );
@@ -46,7 +46,7 @@ class LayoutsTest extends WP_UnitTestCase {
 		);
 	}
 
-	public function test_all_returns_the_six_built_in_ids_in_order(): void {
+	public function test_all_returns_the_eight_built_in_ids_in_order(): void {
 		$this->assertSame( self::IDS, array_keys( Table::all() ) );
 	}
 
@@ -56,6 +56,20 @@ class LayoutsTest extends WP_UnitTestCase {
 			$used_h = $row['margin_top'] + $row['rows'] * $row['cell_h'] + ( $row['rows'] - 1 ) * $row['gap_y'];
 			$this->assertLessThanOrEqual( $row['page_w'] + 0.01, $used_w, "$id is wider than its page" );
 			$this->assertLessThanOrEqual( $row['page_h'] + 0.01, $used_h, "$id is taller than its page" );
+		}
+	}
+
+	public function test_the_new_roll_rows_are_one_label_per_page_and_fit(): void {
+		foreach ( array(
+			'roll-40x30'  => array( 40.0, 30.0 ),
+			'roll-100x50' => array( 100.0, 50.0 ),
+		) as $id => $size ) {
+			$row = Table::get( $id );
+			$this->assertTrue( $row['roll'], $id );
+			$this->assertSame( 1, Table::cells_per_page( $row ), $id );
+			$this->assertSame( $size, array( $row['page_w'], $row['page_h'] ), $id );
+			$this->assertSame( $size, array( $row['cell_w'], $row['cell_h'] ), $id );
+			$this->assertSame( 0.0, $row['margin_top'] + $row['margin_left'] + $row['gap_x'] + $row['gap_y'], $id );
 		}
 	}
 
