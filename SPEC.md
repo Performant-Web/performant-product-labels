@@ -217,6 +217,7 @@ Terms are as above. The Must never rules apply unchanged: a barcode a type canno
 | Last layout, show price, barcode type, barcode source | user meta `perflabels_prefs` | A4 default layout, price off, Code 128, SKU | Yes |
 | Offsets per layout | option `perflabels_offsets` (layout id → x, y in mm) | 0, 0 | Yes |
 | Add the check digit | within `perflabels_prefs` | off | Yes |
+| Use capitals for Code 39 | within `perflabels_prefs` | off | Yes |
 | Keep print settings when the plugin is deleted | option `perflabels_keep_data` (`'1'` when ticked, absent otherwise; not autoloaded), a box in the printer offset form | off | Yes, unless ticked |
 
 No custom tables, no cron, no transients, no post meta of ours. Nothing is written to products.

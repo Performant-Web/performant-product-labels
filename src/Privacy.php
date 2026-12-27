@@ -85,9 +85,10 @@ final class Privacy {
 		$data   = array(
 			self::field( __( 'Layout', 'performant-product-labels' ), null !== $layout ? (string) $layout['label'] : $prefs['layout'] ),
 			self::field( __( 'Show price', 'performant-product-labels' ), $prefs['price'] ? $yes : $no ),
-			self::field( __( 'Barcode type', 'performant-product-labels' ), 'ean13' === $prefs['type'] ? 'EAN-13' : 'Code 128' ),
+			self::field( __( 'Barcode type', 'performant-product-labels' ), self::type_label( $prefs['type'] ) ),
 			self::field( __( 'Barcode source', 'performant-product-labels' ), 'gtin' === $prefs['source'] ? 'GTIN' : 'SKU' ),
 			self::field( __( 'Add the check digit', 'performant-product-labels' ), $prefs['check_digit'] ? $yes : $no ),
+			self::field( __( 'Use capitals for Code 39', 'performant-product-labels' ), $prefs['code39_caps'] ? $yes : $no ),
 		);
 
 		return array(
@@ -135,6 +136,19 @@ final class Privacy {
 				)
 			)
 		);
+	}
+
+	/**
+	 * Readable name of a barcode type.
+	 *
+	 * @param string $type Stored type.
+	 */
+	private static function type_label( string $type ): string {
+		$labels = array(
+			'ean13'  => 'EAN-13',
+			'code39' => 'Code 39',
+		);
+		return $labels[ $type ] ?? 'Code 128';
 	}
 
 	/**

@@ -40,7 +40,7 @@ final class Settings {
 	 * A user's print preferences, with defaults for anything missing or invalid.
 	 *
 	 * @param int $user_id User id.
-	 * @return array{layout:string,price:bool,type:string,source:string,check_digit:bool}
+	 * @return array{layout:string,price:bool,type:string,source:string,check_digit:bool,code39_caps:bool}
 	 */
 	public static function prefs( int $user_id ): array {
 		$stored = get_user_meta( $user_id, self::PREFS_KEY, true );
@@ -65,16 +65,17 @@ final class Settings {
 	 * Preferences with each value checked against its allowed set.
 	 *
 	 * @param array<string,mixed> $raw Raw preferences.
-	 * @return array{layout:string,price:bool,type:string,source:string,check_digit:bool}
+	 * @return array{layout:string,price:bool,type:string,source:string,check_digit:bool,code39_caps:bool}
 	 */
 	private static function clean_prefs( array $raw ): array {
 		$layout = $raw['layout'] ?? '';
 		return array(
 			'layout'      => is_string( $layout ) && null !== Table::get( $layout ) ? $layout : Table::DEFAULT,
 			'price'       => ! empty( $raw['price'] ),
-			'type'        => in_array( $raw['type'] ?? '', array( 'code128', 'ean13' ), true ) ? $raw['type'] : 'code128',
+			'type'        => in_array( $raw['type'] ?? '', array( 'code128', 'ean13', 'code39' ), true ) ? $raw['type'] : 'code128',
 			'source'      => in_array( $raw['source'] ?? '', array( 'sku', 'gtin' ), true ) ? $raw['source'] : 'sku',
 			'check_digit' => ! empty( $raw['check_digit'] ),
+			'code39_caps' => ! empty( $raw['code39_caps'] ),
 		);
 	}
 

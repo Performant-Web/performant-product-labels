@@ -40,6 +40,7 @@ class SettingsTest extends WP_UnitTestCase {
 			'type'        => 'code128',
 			'source'      => 'sku',
 			'check_digit' => false,
+			'code39_caps' => false,
 		);
 	}
 
@@ -68,6 +69,22 @@ class SettingsTest extends WP_UnitTestCase {
 		$this->assertSame( 'ean13', $prefs['type'] );
 		$this->assertTrue( $prefs['price'] );
 		$this->assertArrayNotHasKey( 'per_stock', get_user_meta( $this->user, 'perflabels_prefs', true ) );
+	}
+
+	public function test_code39_and_its_capitals_box_survive_and_unknown_types_fall_back(): void {
+		Settings::save_prefs(
+			$this->user,
+			array(
+				'type'        => 'code39',
+				'code39_caps' => true,
+			)
+		);
+		$prefs = Settings::prefs( $this->user );
+		$this->assertSame( 'code39', $prefs['type'] );
+		$this->assertTrue( $prefs['code39_caps'] );
+		Settings::save_prefs( $this->user, array( 'type' => 'code93' ) );
+		$this->assertSame( 'code128', Settings::prefs( $this->user )['type'] );
+		$this->assertFalse( Settings::prefs( $this->user )['code39_caps'] );
 	}
 
 	public function test_a_layout_no_longer_in_the_table_gives_the_default(): void {

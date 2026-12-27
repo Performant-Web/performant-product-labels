@@ -121,6 +121,22 @@ class PickerTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '100 picks were left out: at most 500', $html );
 	}
 
+	public function test_code39_is_offered_and_preselected_with_its_box() {
+		$id = $this->simple( 'C39', 'PK-C39' );
+		$this->assertMatchesRegularExpression( '/value="code39"/', $this->screen( array( 'ids' => (string) $id ) ) );
+		Settings::save_prefs(
+			get_current_user_id(),
+			array(
+				'type'        => 'code39',
+				'code39_caps' => true,
+			)
+		);
+		$html = $this->screen( array( 'ids' => (string) $id ) );
+		$this->assertMatchesRegularExpression( '/value="code39" checked/', $html );
+		$this->assertMatchesRegularExpression( '/name="code39_caps" value="1" checked/', $html );
+		$this->assertStringContainsString( 'Use capitals for Code 39', $html );
+	}
+
 	public function test_preferences_are_preselected_and_layouts_described() {
 		$id = $this->simple( 'Pref', 'PK-PREF' );
 		Settings::save_prefs(

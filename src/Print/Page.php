@@ -72,6 +72,7 @@ final class Page {
 				'type'        => $options['type'],
 				'source'      => $options['source'],
 				'check_digit' => $options['check_digit'],
+				'code39_caps' => $options['code39_caps'],
 			)
 		);
 
@@ -100,12 +101,12 @@ final class Page {
 	 * The print options, or null when a value is outside its allowed set.
 	 *
 	 * @param array<string,mixed> $request The POST fields.
-	 * @return array{price:bool,type:string,source:string,check_digit:bool,per_stock:bool}|null
+	 * @return array{price:bool,type:string,source:string,check_digit:bool,code39_caps:bool,per_stock:bool}|null
 	 */
 	private static function options( array $request ): ?array {
 		$type   = $request['type'] ?? 'code128';
 		$source = $request['source'] ?? 'sku';
-		if ( ! in_array( $type, array( 'code128', 'ean13' ), true ) || ! in_array( $source, array( 'sku', 'gtin' ), true ) ) {
+		if ( ! in_array( $type, array( 'code128', 'ean13', 'code39' ), true ) || ! in_array( $source, array( 'sku', 'gtin' ), true ) ) {
 			return null;
 		}
 		return array(
@@ -113,6 +114,7 @@ final class Page {
 			'type'        => $type,
 			'source'      => $source,
 			'check_digit' => ! empty( $request['check_digit'] ),
+			'code39_caps' => ! empty( $request['code39_caps'] ),
 			'per_stock'   => ! empty( $request['per_stock'] ),
 		);
 	}

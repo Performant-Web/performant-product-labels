@@ -154,6 +154,14 @@ class PrintPageTest extends WP_UnitTestCase {
 	}
 
 	public function test_500_labels_from_250_products_stay_in_budget(): void {
+		$this->assert_500_labels_in_budget( 'code128' );
+	}
+
+	public function test_500_code39_labels_from_250_products_stay_in_budget(): void {
+		$this->assert_500_labels_in_budget( 'code39' );
+	}
+
+	private function assert_500_labels_in_budget( string $type ): void {
 		global $wpdb;
 		if ( ! class_exists( 'WC_Product_Simple' ) ) {
 			$this->markTestSkipped( 'WooCommerce is not active.' );
@@ -176,6 +184,7 @@ class PrintPageTest extends WP_UnitTestCase {
 				'layout'   => 'a4-3x8',
 				'picks'    => $picks,
 				'price'    => '1',
+				'type'     => $type,
 			)
 		);
 		$used     = $wpdb->num_queries - $before;
