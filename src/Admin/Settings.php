@@ -25,6 +25,9 @@ final class Settings {
 	/** Option name of the offsets. */
 	public const OFFSETS_OPTION = 'perflabels_offsets';
 
+	/** Option name of the "Keep data" box: '1' when ticked, absent otherwise (SPEC §14). */
+	public const KEEP_OPTION = 'perflabels_keep_data';
+
 	/** Largest offset either way, in millimetres. */
 	private const MAX_OFFSET = 10.0;
 
@@ -156,6 +159,8 @@ final class Settings {
 			update_option( self::OFFSETS_OPTION, $all, false );
 		}
 
+		self::save_keep_data( ! empty( $request['keep_data'] ) );
+
 		$clamped = abs( $x ) > self::MAX_OFFSET || abs( $y ) > self::MAX_OFFSET;
 		return array(
 			'status' => 302,
@@ -165,6 +170,20 @@ final class Settings {
 				admin_url( 'admin.php?page=perflabels' )
 			),
 		);
+	}
+
+	/**
+	 * Store the "Keep data" box: '1' when ticked, not autoloaded; deleted when not.
+	 *
+	 * @param bool $keep Whether the box is ticked.
+	 */
+	private static function save_keep_data( bool $keep ): void {
+		if ( ! $keep ) {
+			delete_option( self::KEEP_OPTION );
+		} elseif ( '1' !== get_option( self::KEEP_OPTION ) ) {
+			delete_option( self::KEEP_OPTION );
+			add_option( self::KEEP_OPTION, '1', '', false );
+		}
 	}
 
 	/**
@@ -186,6 +205,8 @@ final class Settings {
 	 * @param string $layout_id Layout id.
 	 */
 	public static function render_offsets( string $layout_id ): void {
+		// One query for both options (neither is autoloaded), so the "Keep data" box adds none to the page budget (SPEC §10).
+		wp_prime_option_caches( array( self::OFFSETS_OPTION, self::KEEP_OPTION ) );
 		$offset    = self::offset( $layout_id );
 		$can_edit  = current_user_can( 'manage_woocommerce' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce's capability.
 		$calibrate = add_query_arg(
@@ -205,6 +226,8 @@ final class Settings {
 			wp_nonce_field( self::ACTION );
 			self::field( 'x', __( 'Horizontal', 'performant-product-labels' ), $offset['x'] );
 			self::field( 'y', __( 'Vertical', 'performant-product-labels' ), $offset['y'] );
+			echo '<p><label><input type="checkbox" name="keep_data" value="1"' . checked( '1', get_option( self::KEEP_OPTION ), false ) . '> '
+				. esc_html__( 'Keep print settings when the plugin is deleted', 'performant-product-labels' ) . '</label></p>';
 			echo '<button type="submit" class="button">' . esc_html__( 'Save offsets', 'performant-product-labels' ) . '</button> ';
 		} else {
 			/* translators: 1: horizontal offset, 2: vertical offset, both in millimetres. */

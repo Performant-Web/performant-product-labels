@@ -1,6 +1,6 @@
 <?php
 /**
- * Minimum PHP and WordPress versions.
+ * Minimum PHP, WordPress and WooCommerce versions.
  *
  * Loaded before the version check, so it must parse on old PHP: no PHP 8 syntax.
  *
@@ -10,12 +10,14 @@
 namespace Performant\ProductLabels;
 
 /**
- * Checks the running PHP and WordPress against the minimums (80% rule, factory DECISIONS.md row 29).
+ * Checks the running PHP and WordPress against the minimums (80% rule, factory DECISIONS.md row 29),
+ * and WooCommerce against the header's `WC requires at least`.
  */
 final class Requirements {
 
 	const MIN_PHP = '8.0';
 	const MIN_WP  = '6.8';
+	const MIN_WC  = '11.2';
 
 	/**
 	 * Whether the running versions meet the minimums. No translation calls, so it is safe while plugins load.
@@ -65,9 +67,41 @@ final class Requirements {
 	}
 
 	/**
+	 * WooCommerce missing or too old, as messages; empty when it's fine (SPEC §14).
+	 *
+	 * @param string|null $wc_version Running WooCommerce version, or null when it isn't loaded.
+	 * @return string[]
+	 */
+	public static function wc_unmet( $wc_version ) {
+		if ( null === $wc_version ) {
+			return array( __( 'Performant Product Labels for WooCommerce needs WooCommerce. Install and activate WooCommerce to print labels.', 'performant-product-labels' ) );
+		}
+		if ( version_compare( self::release( $wc_version ), self::MIN_WC, '<' ) ) {
+			/* translators: 1: required WooCommerce version, 2: running WooCommerce version. */
+			return array( sprintf( __( 'Performant Product Labels for WooCommerce needs WooCommerce %1$s or newer; this site runs %2$s.', 'performant-product-labels' ), self::MIN_WC, $wc_version ) );
+		}
+		return array();
+	}
+
+	/**
+	 * Show the WooCommerce requirement on the Plugins screen only.
+	 *
+	 * @return void
+	 */
+	public static function render_wc_notice() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'plugins' !== $screen->id ) {
+			return;
+		}
+		foreach ( self::wc_unmet( defined( 'WC_VERSION' ) ? (string) WC_VERSION : null ) as $message ) {
+			printf( '<div class="notice notice-error" data-perflabels-notice><p>%s</p></div>', esc_html( $message ) );
+		}
+	}
+
+	/**
 	 * The release number without a pre-release suffix, so 6.8-RC1 counts as 6.8.
 	 *
-	 * @param string $wp_version WordPress version.
+	 * @param string $wp_version WordPress or WooCommerce version.
 	 * @return string
 	 */
 	private static function release( $wp_version ) {

@@ -1,12 +1,13 @@
 <?php
 /**
- * Requirement checks: PHP 8.0+ and WordPress 6.8+ (DECISIONS.md row 29).
+ * Requirement checks: PHP 8.0+ and WordPress 6.8+ (DECISIONS.md row 29), WooCommerce 11.2+ (SPEC §14).
  *
  * @package Performant\ProductLabels
  */
 
 namespace Performant\ProductLabels\Tests;
 
+use Performant\ProductLabels\Plugin;
 use Performant\ProductLabels\Requirements;
 use WP_UnitTestCase;
 
@@ -51,5 +52,50 @@ class RequirementsTest extends WP_UnitTestCase {
 		$data = get_plugin_data( PERFLABELS_FILE, false, false );
 		$this->assertSame( Requirements::MIN_PHP, $data['RequiresPHP'] );
 		$this->assertSame( Requirements::MIN_WP, $data['RequiresWP'] );
+	}
+
+	public function test_min_wc_matches_the_header() {
+		$data = get_file_data( PERFLABELS_FILE, array( 'wc' => 'WC requires at least' ) );
+		$this->assertSame( Requirements::MIN_WC, $data['wc'] );
+		$this->assertSame( '11.2', Requirements::MIN_WC );
+	}
+
+	public function test_missing_woocommerce_is_reported() {
+		$this->assertSame(
+			array( 'Performant Product Labels for WooCommerce needs WooCommerce. Install and activate WooCommerce to print labels.' ),
+			Requirements::wc_unmet( null )
+		);
+	}
+
+	public function test_old_woocommerce_is_reported_with_both_versions() {
+		$this->assertSame(
+			array( 'Performant Product Labels for WooCommerce needs WooCommerce 11.2 or newer; this site runs 11.1.0.' ),
+			Requirements::wc_unmet( '11.1.0' )
+		);
+	}
+
+	public function test_supported_woocommerce_passes() {
+		$this->assertSame( array(), Requirements::wc_unmet( '11.2.0' ) );
+		$this->assertSame( array(), Requirements::wc_unmet( '11.3.0' ) );
+		$this->assertSame( array(), Requirements::wc_unmet( '11.2.0-rc.1' ) );
+	}
+
+	public function test_unmet_woocommerce_stops_the_boot_before_perflabels_loaded() {
+		$booted = new \ReflectionProperty( Plugin::class, 'booted' );
+		$booted->setAccessible( true );
+		$was = $booted->getValue();
+		$booted->setValue( null, false );
+		$before = did_action( 'perflabels_loaded' );
+
+		Plugin::start( '11.1.0' );
+		$fired  = did_action( 'perflabels_loaded' ) - $before;
+		$hooked = has_action( 'admin_notices', array( Requirements::class, 'render_wc_notice' ) );
+		Plugin::start( null );
+		$fired += did_action( 'perflabels_loaded' ) - $before;
+
+		$booted->setValue( null, $was );
+		remove_action( 'admin_notices', array( Requirements::class, 'render_wc_notice' ) );
+		$this->assertSame( 0, $fired );
+		$this->assertNotFalse( $hooked );
 	}
 }

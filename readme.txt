@@ -20,4 +20,6 @@ Performant Product Labels for WooCommerce is in development and not yet released
 * Right-to-left and emoji product names are laid out and cut correctly on the print page; the sheet grid stays physical in right-to-left sites.
 * Added the WooCommerce → Print labels screen: search, pick, count, options and Print.
 * Added a "Print labels" bulk action on the product list, which opens the Print labels screen with the selected products.
+* Added a notice on the Plugins screen, and nothing else, when WooCommerce is missing or older than 11.2.
+* Deleting the plugin removes its printer offsets and print preferences, unless "Keep print settings when the plugin is deleted" is ticked.
 * Added a personal-data exporter, an eraser and suggested privacy-policy text for each user's label printing preferences (Tools → Export and Erase Personal Data).
