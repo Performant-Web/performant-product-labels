@@ -11,15 +11,68 @@ Print product and shelf labels with name, SKU, price and a barcode on common lab
 
 == Description ==
 
-Performant Product Labels for WooCommerce is in development and not yet released.
+Barcode labels for WooCommerce products, printed from your browser on the sheets and rolls you already own. It is a WooCommerce barcode generator and product label printing tool that runs on your own site.
+
+Pick products from the list or search for them, choose how many labels each product gets (a count per product, or one per unit in stock), then pick a sheet size. Each label shows the product name, its SKU, an optional price, and a barcode: a SKU barcode in Code 128, or an EAN-13 barcode. Press Print and the labels open in a print-ready page.
+
+Sheet sizes included:
+
+* A4, 3 × 8 (63.5 × 34.3 mm)
+* A4, 2 × 7 (99.1 × 38.1 mm)
+* A4, 4 × 11 (48.5 × 25.4 mm)
+* US Letter, 3 × 10 (66.7 × 25.4 mm)
+* US Letter, 2 × 5 (101.6 × 50.8 mm)
+* Roll, 50 × 25 mm (one label per page)
+
+Check the sizes against your label maker's template before you buy sheets, and use the Calibration page (below) to line the printout up with your sheets.
+
+What it never does: it does not write to your products, it does not send anything anywhere, and it does not need an account or an API key.
+
+== Installation ==
+
+1. Install WooCommerce 11.2 or newer, then install and activate Performant Product Labels for WooCommerce.
+2. Go to WooCommerce → Print labels.
+
+= How to line up your labels =
+
+Labels rarely print exactly where the outlines are on your sheet. Set a one-time offset for each sheet size:
+
+1. On the Print labels screen, choose your layout.
+2. Open the Calibration page from the "Printer offset for this layout" box. It prints one sheet of outlines with a 1 mm ruler.
+3. Print the Calibration page on plain paper at 100% scale.
+4. Hold it over a label sheet against a light, and measure how far the outlines are off with the 1 mm ruler.
+5. Enter the horizontal and vertical offset in millimetres, from −10 to +10 in steps of 0.1 mm. Right and down are positive.
+6. Press "Save offsets", then print a test label sheet and check it again.
+
+== Frequently Asked Questions ==
+
+= Which barcodes does it make? =
+
+Code 128 from the SKU, or EAN-13. For EAN-13 you need a 13-digit GTIN, or 12 digits with "Add the check digit (EAN-13 only)" ticked, which completes the check digit for you. QR codes are not included.
+
+= Where does the GTIN come from? =
+
+From WooCommerce's own GTIN field on each product. The plugin reads it and does not change it.
+
+= What is stored? =
+
+Each user's last choices (layout, options and the Print labels screen settings) in that user's profile, and the printer offsets for each layout. Nothing is stored on products.
+
+= What happens when I delete the plugin? =
+
+Deleting the plugin removes its printer offsets and each user's print preferences. If you tick "Keep print settings when the plugin is deleted" first, those are kept. Products are never changed.
+
+= How do I get help? =
+
+Open the Print labels screen, expand "Copy diagnostics", and paste that block into your support request. It lists the facts we need about your site and is not sent anywhere by the plugin.
 
 == Changelog ==
 
 = 0.1.0 =
-* In development.
 * Right-to-left and emoji product names are laid out and cut correctly on the print page; the sheet grid stays physical in right-to-left sites.
 * Added the WooCommerce → Print labels screen: search, pick, count, options and Print.
 * Added a "Print labels" bulk action on the product list, which opens the Print labels screen with the selected products.
 * Added a notice on the Plugins screen, and nothing else, when WooCommerce is missing or older than 11.2.
 * Deleting the plugin removes its printer offsets and print preferences, unless "Keep print settings when the plugin is deleted" is ticked.
 * Added a personal-data exporter, an eraser and suggested privacy-policy text for each user's label printing preferences (Tools → Export and Erase Personal Data).
+* Added a Copy diagnostics block on the Print labels screen and a Site Health → Info section. Nothing is sent anywhere.
