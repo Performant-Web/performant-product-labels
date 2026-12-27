@@ -87,6 +87,11 @@ class SettingsTest extends WP_UnitTestCase {
 		$this->assertFalse( Settings::prefs( $this->user )['code39_caps'] );
 	}
 
+	public function test_upca_survives_a_save_and_reload(): void {
+		Settings::save_prefs( $this->user, array( 'type' => 'upca' ) );
+		$this->assertSame( 'upca', Settings::prefs( $this->user )['type'] );
+	}
+
 	public function test_a_layout_no_longer_in_the_table_gives_the_default(): void {
 		$stored           = $this->defaults();
 		$stored['layout'] = 'gone';

@@ -48,7 +48,7 @@ Labels rarely print exactly where the outlines are on your sheet. Set a one-time
 
 = Which barcodes does it make? =
 
-Code 128 from the SKU, or EAN-13. For EAN-13 you need a 13-digit GTIN, or 12 digits with "Add the check digit (EAN-13 only)" ticked, which completes the check digit for you. QR codes are not included.
+Code 128 from the SKU, or EAN-13. For EAN-13 you need a 13-digit GTIN, or 12 digits with "Add the check digit (EAN-13 and UPC-A)" ticked, which completes the check digit for you. QR codes are not included.
 
 = Where does the GTIN come from? =
 
@@ -69,6 +69,7 @@ Open the Print labels screen, expand "Copy diagnostics", and paste that block in
 == Changelog ==
 
 = 0.1.0 =
+* Added UPC-A as a barcode type; "Add the check digit" now also completes 11-digit UPC-A numbers.
 * Added Code 39 as a barcode type, with an optional box to print lowercase SKUs in capitals.
 * Right-to-left and emoji product names are laid out and cut correctly on the print page; the sheet grid stays physical in right-to-left sites.
 * Added the WooCommerce → Print labels screen: search, pick, count, options and Print.

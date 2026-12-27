@@ -72,7 +72,7 @@ final class Settings {
 		return array(
 			'layout'      => is_string( $layout ) && null !== Table::get( $layout ) ? $layout : Table::DEFAULT,
 			'price'       => ! empty( $raw['price'] ),
-			'type'        => in_array( $raw['type'] ?? '', array( 'code128', 'ean13', 'code39' ), true ) ? $raw['type'] : 'code128',
+			'type'        => in_array( $raw['type'] ?? '', array( 'code128', 'ean13', 'upca', 'code39' ), true ) ? $raw['type'] : 'code128',
 			'source'      => in_array( $raw['source'] ?? '', array( 'sku', 'gtin' ), true ) ? $raw['source'] : 'sku',
 			'check_digit' => ! empty( $raw['check_digit'] ),
 			'code39_caps' => ! empty( $raw['code39_caps'] ),

@@ -146,6 +146,7 @@ final class Privacy {
 	private static function type_label( string $type ): string {
 		$labels = array(
 			'ean13'  => 'EAN-13',
+			'upca'   => 'UPC-A',
 			'code39' => 'Code 39',
 		);
 		return $labels[ $type ] ?? 'Code 128';

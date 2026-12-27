@@ -94,7 +94,7 @@ class NoRequestTest extends WP_UnitTestCase {
 					Calibration::render( Table::get( 'a4-3x8' ), 0.0, 0.0 );
 				}
 			);
-			foreach ( array( 'code128', 'ean13', 'code39' ) as $type ) {
+			foreach ( array( 'code128', 'ean13', 'upca', 'code39' ) as $type ) {
 				Page::response(
 					array(
 						'_wpnonce' => wp_create_nonce( Page::ACTION ),

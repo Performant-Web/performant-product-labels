@@ -11,6 +11,7 @@ use Performant\ProductLabels\Barcode\Code128;
 use Performant\ProductLabels\Barcode\Code39;
 use Performant\ProductLabels\Barcode\Ean13;
 use Performant\ProductLabels\Barcode\Svg;
+use Performant\ProductLabels\Barcode\Upca;
 use Performant\ProductLabels\Layouts\Table;
 
 /**
@@ -128,7 +129,7 @@ final class Builder {
 	 */
 	private static function barcode( array $row, array $options ): array {
 		$is_sku = 'gtin' !== ( $options['source'] ?? 'sku' );
-		$is_128 = 'ean13' !== ( $options['type'] ?? 'code128' );
+		$is_128 = ! in_array( $options['type'] ?? 'code128', array( 'ean13', 'upca' ), true );
 		$value  = (string) apply_filters( 'perflabels_barcode_source', (string) ( $is_sku ? $row['sku'] : $row['gtin'] ), $row, $options );
 
 		if ( '' === $value ) {
@@ -153,6 +154,8 @@ final class Builder {
 			$text   = $is_sku
 				? __( 'Barcode not possible: SKU has characters Code 128 cannot hold', 'performant-product-labels' )
 				: __( 'Barcode not possible: GTIN has characters Code 128 cannot hold', 'performant-product-labels' );
+		} elseif ( 'upca' === ( $options['type'] ?? '' ) ) {
+			return self::upca( $value, ! empty( $options['check_digit'] ) );
 		} else {
 			if ( ! empty( $options['check_digit'] ) && 12 === strlen( $value ) ) {
 				$value = Ean13::with_check_digit( $value ) ?? $value;
@@ -165,6 +168,32 @@ final class Builder {
 		return array(
 			'svg'     => $svg,
 			'message' => '' === $svg ? $text : '',
+		);
+	}
+
+	/**
+	 * A UPC-A barcode, or the reason there is none.
+	 *
+	 * @param string $value     The SKU or GTIN.
+	 * @param bool   $check_add Whether to complete an 11-digit number with its check digit.
+	 * @return array{svg:string,message:string}
+	 */
+	private static function upca( string $value, bool $check_add ): array {
+		if ( $check_add && 11 === strlen( $value ) ) {
+			$value = Upca::with_check_digit( $value ) ?? $value;
+		}
+		$widths = Upca::encode( $value );
+		if ( null !== $widths ) {
+			return array(
+				'svg'     => Svg::render( $widths, Upca::QUIET_LEFT, Upca::QUIET_RIGHT ),
+				'message' => '',
+			);
+		}
+		return array(
+			'svg'     => '',
+			'message' => 'not_upca' === Upca::problem( $value )
+				? __( 'Barcode not possible: not a UPC-A number', 'performant-product-labels' )
+				: __( 'Barcode not possible: not a valid UPC-A number', 'performant-product-labels' ),
 		);
 	}
 }

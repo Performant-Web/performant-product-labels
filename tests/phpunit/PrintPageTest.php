@@ -161,6 +161,10 @@ class PrintPageTest extends WP_UnitTestCase {
 		$this->assert_500_labels_in_budget( 'code39' );
 	}
 
+	public function test_500_upca_labels_from_250_products_stay_in_budget(): void {
+		$this->assert_500_labels_in_budget( 'upca' );
+	}
+
 	private function assert_500_labels_in_budget( string $type ): void {
 		global $wpdb;
 		if ( ! class_exists( 'WC_Product_Simple' ) ) {

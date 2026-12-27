@@ -106,7 +106,7 @@ final class Page {
 	private static function options( array $request ): ?array {
 		$type   = $request['type'] ?? 'code128';
 		$source = $request['source'] ?? 'sku';
-		if ( ! in_array( $type, array( 'code128', 'ean13', 'code39' ), true ) || ! in_array( $source, array( 'sku', 'gtin' ), true ) ) {
+		if ( ! in_array( $type, array( 'code128', 'ean13', 'upca', 'code39' ), true ) || ! in_array( $source, array( 'sku', 'gtin' ), true ) ) {
 			return null;
 		}
 		return array(
