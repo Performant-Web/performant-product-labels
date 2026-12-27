@@ -18,7 +18,8 @@ use Performant\ProductLabels\Barcode\Upca;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Times Code128, EAN-13, Code 39 and UPC-A encode plus SVG render for 500 fixed inputs each.
+ * Times encode plus SVG render against the SPEC §10 budget. Code 128 and EAN-13 share one test
+ * (250 each, the v0.1 mix); Code 39 and UPC-A each have their own test of 500.
  *
  * @group benchmark
  */
@@ -27,9 +28,9 @@ class EncoderBenchmarkTest extends TestCase {
 	/** Budget from SPEC §10, in milliseconds of PHP time. */
 	private const BUDGET_MS = 200;
 
-	private const CODE128_COUNT = 170;
-	private const EAN13_COUNT   = 165;
-	private const CODE39_COUNT  = 165;
+	private const CODE128_COUNT = 250;
+	private const EAN13_COUNT   = 250;
+	private const CODE39_COUNT  = 500;
 
 	/**
 	 * SKUs of 8 to 20 printable ASCII characters, built from the index so the list is fixed.
@@ -105,7 +106,8 @@ class EncoderBenchmarkTest extends TestCase {
 	}
 
 	/**
-	 * 500 barcodes encode and render within the SPEC §10 budget; the measured time is in the message.
+	 * 250 Code 128 and 250 EAN-13 barcodes encode and render within the SPEC §10 budget (v0.1 row);
+	 * the measured time is in the message.
 	 */
 	public function test_five_hundred_barcodes_encode_and_render_under_the_budget() {
 		$skus  = self::skus();
@@ -119,7 +121,25 @@ class EncoderBenchmarkTest extends TestCase {
 		foreach ( $gtins as $gtin ) {
 			$bytes += strlen( Svg::render( Ean13::encode( $gtin ), Ean13::QUIET_LEFT, Ean13::QUIET_RIGHT ) );
 		}
-		foreach ( self::code39_skus() as $sku ) {
+		$elapsed_ms = ( hrtime( true ) - $start ) / 1e6;
+
+		$this->assertGreaterThan( 0, $bytes );
+		$this->assertLessThan(
+			self::BUDGET_MS,
+			$elapsed_ms,
+			sprintf( 'Encoder took %.2f ms for 500 barcodes; budget is %d ms.', $elapsed_ms, self::BUDGET_MS )
+		);
+	}
+
+	/**
+	 * 500 Code 39 barcodes encode and render within the SPEC §10 budget (v0.2 row); the measured time is in the message.
+	 */
+	public function test_five_hundred_code39_encode_and_render_under_the_budget() {
+		$skus = self::code39_skus();
+
+		$start = hrtime( true );
+		$bytes = 0;
+		foreach ( $skus as $sku ) {
 			$bytes += strlen( Svg::render( Code39::encode( $sku ), Code39::QUIET_ZONE, Code39::QUIET_ZONE ) );
 		}
 		$elapsed_ms = ( hrtime( true ) - $start ) / 1e6;
@@ -128,7 +148,7 @@ class EncoderBenchmarkTest extends TestCase {
 		$this->assertLessThan(
 			self::BUDGET_MS,
 			$elapsed_ms,
-			sprintf( 'Encoder took %.2f ms for 500 barcodes; budget is %d ms.', $elapsed_ms, self::BUDGET_MS )
+			sprintf( 'Code 39 encoder took %.2f ms for 500 barcodes; budget is %d ms.', $elapsed_ms, self::BUDGET_MS )
 		);
 	}
 }
