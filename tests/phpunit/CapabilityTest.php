@@ -69,6 +69,7 @@ class CapabilityTest extends WP_UnitTestCase {
 	public function test_subscriber_and_logged_out_get_403(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
 		$this->assertSame( 403, $this->die_status( $this->request() ) );
+		$this->assertSame( 403, $this->die_status( $this->request( array( 'type' => 'code39' ) ) ) );
 		wp_set_current_user( 0 );
 		$this->assertSame( 403, $this->die_status( $this->request() ) );
 	}
@@ -93,6 +94,7 @@ class CapabilityTest extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$this->assertSame( 400, $this->die_status( $this->request( array( 'layout' => 'nope' ) ) ) );
 		$this->assertSame( 400, $this->die_status( $this->request( array( 'type' => 'qr' ) ) ) );
+		$this->assertSame( 400, $this->die_status( $this->request( array( 'type' => 'code93' ) ) ) );
 		$this->assertSame( 400, $this->die_status( $this->request( array( 'picks' => array() ) ) ) );
 	}
 }

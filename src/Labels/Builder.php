@@ -8,6 +8,7 @@
 namespace Performant\ProductLabels\Labels;
 
 use Performant\ProductLabels\Barcode\Code128;
+use Performant\ProductLabels\Barcode\Code39;
 use Performant\ProductLabels\Barcode\Ean13;
 use Performant\ProductLabels\Barcode\Svg;
 use Performant\ProductLabels\Layouts\Table;
@@ -27,9 +28,9 @@ final class Builder {
 	/**
 	 * Builds the labels.
 	 *
-	 * @param array<int,array{id:int,count:int}>                                          $picks   Picked rows in screen order.
-	 * @param array{price:bool,type:string,source:string,check_digit:bool,per_stock:bool} $options Print options.
-	 * @param array<string,mixed>                                                         $layout  A Layouts\Table row.
+	 * @param array<int,array{id:int,count:int}>                                                           $picks   Picked rows in screen order.
+	 * @param array{price:bool,type:string,source:string,check_digit:bool,code39_caps:bool,per_stock:bool} $options Print options.
+	 * @param array<string,mixed>                                                                          $layout  A Layouts\Table row.
 	 * @return array{pages:array<int,array<int,array<string,string>>>,total:int,printed:int,left_out:int}
 	 */
 	public static function build( array $picks, array $options, array $layout ): array {
@@ -137,7 +138,16 @@ final class Builder {
 			);
 		}
 
-		if ( $is_128 ) {
+		if ( 'code39' === ( $options['type'] ?? '' ) ) {
+			if ( ! empty( $options['code39_caps'] ) ) {
+				$value = strtoupper( $value );
+			}
+			$widths = Code39::encode( $value );
+			$svg    = null === $widths ? '' : Svg::render( $widths, Code39::QUIET_ZONE, Code39::QUIET_ZONE );
+			$text   = $is_sku
+				? __( 'Barcode not possible: SKU has characters Code 39 cannot hold', 'performant-product-labels' )
+				: __( 'Barcode not possible: GTIN has characters Code 39 cannot hold', 'performant-product-labels' );
+		} elseif ( $is_128 ) {
 			$widths = Code128::encode( $value );
 			$svg    = null === $widths ? '' : Svg::render( $widths, Code128::QUIET_ZONE, Code128::QUIET_ZONE );
 			$text   = $is_sku

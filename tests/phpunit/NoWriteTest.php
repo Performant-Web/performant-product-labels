@@ -80,9 +80,10 @@ class NoWriteTest extends WP_UnitTestCase {
 
 		$options = array(
 			'price'       => true,
-			'type'        => 'code128',
+			'type'        => 'code39',
 			'source'      => 'sku',
 			'check_digit' => false,
+			'code39_caps' => false,
 			'per_stock'   => false,
 		);
 		$picks   = array(

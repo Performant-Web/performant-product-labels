@@ -208,7 +208,7 @@ final class Picker {
 	/**
 	 * The print options, prefilled from the user's last print.
 	 *
-	 * @param array{layout:string,price:bool,type:string,source:string,check_digit:bool} $prefs Preferences.
+	 * @param array{layout:string,price:bool,type:string,source:string,check_digit:bool,code39_caps:bool} $prefs Preferences.
 	 */
 	private static function options( array $prefs ): void {
 		echo '<p><label>' . esc_html__( 'Layout', 'performant-product-labels' ) . ' <select name="layout">';
@@ -221,10 +221,12 @@ final class Picker {
 		foreach ( array(
 			'code128' => 'Code 128',
 			'ean13'   => 'EAN-13',
+			'code39'  => 'Code 39',
 		) as $value => $text ) {
 			echo '<label><input type="radio" name="type" value="' . esc_attr( $value ) . '"' . checked( $prefs['type'], $value, false ) . '> ' . esc_html( $text ) . '</label> ';
 		}
-		echo '</p><p><label>' . esc_html__( 'Barcode source', 'performant-product-labels' ) . ' <select name="source">';
+		echo '</p><p><label><input type="checkbox" name="code39_caps" value="1"' . checked( $prefs['code39_caps'], true, false ) . '> ' . esc_html__( 'Use capitals for Code 39', 'performant-product-labels' ) . '</label></p>';
+		echo '<p><label>' . esc_html__( 'Barcode source', 'performant-product-labels' ) . ' <select name="source">';
 		foreach ( array(
 			'sku'  => __( 'SKU', 'performant-product-labels' ),
 			'gtin' => __( 'GTIN', 'performant-product-labels' ),

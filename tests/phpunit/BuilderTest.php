@@ -24,6 +24,7 @@ class BuilderTest extends WP_UnitTestCase {
 		'type'        => 'code128',
 		'source'      => 'sku',
 		'check_digit' => false,
+		'code39_caps' => false,
 		'per_stock'   => false,
 	);
 
@@ -133,6 +134,23 @@ class BuilderTest extends WP_UnitTestCase {
 		$this->assertSame( '', $bad['svg'] );
 		$this->assertSame( 'Barcode not possible: SKU has characters Code 128 cannot hold', $bad['message'] );
 		$this->assertSame( 'no SKU', $this->one( '' )['message'] );
+	}
+
+	public function test_code39_barcode() {
+		$c39 = array( 'type' => 'code39' );
+		$ok  = $this->one( 'XYZ-123', $c39 );
+		$this->assertSame( Svg::render( \Performant\ProductLabels\Barcode\Code39::encode( 'XYZ-123' ), 10, 10 ), $ok['svg'] );
+
+		$lower = $this->one( 'abc-123', $c39 );
+		$this->assertSame( '', $lower['svg'] );
+		$this->assertSame( 'Barcode not possible: SKU has characters Code 39 cannot hold', $lower['message'] );
+
+		$caps = $this->one( 'abc-124', $c39 + array( 'code39_caps' => true ) );
+		$this->assertSame( Svg::render( \Performant\ProductLabels\Barcode\Code39::encode( 'ABC-124' ), 10, 10 ), $caps['svg'] );
+		$this->assertSame( 'abc-124', $caps['sku'] );
+
+		$this->assertSame( 'Barcode not possible: SKU has characters Code 39 cannot hold', $this->one( 'É', $c39 )['message'] );
+		$this->assertSame( 'no SKU', $this->one( '', $c39 )['message'] );
 	}
 
 	public function test_ean13() {

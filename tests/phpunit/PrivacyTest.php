@@ -63,8 +63,38 @@ class PrivacyTest extends WP_UnitTestCase {
 					'name'  => 'Add the check digit',
 					'value' => 'Yes',
 				),
+				array(
+					'name'  => 'Use capitals for Code 39',
+					'value' => 'No',
+				),
 			),
 			$item['data']
+		);
+	}
+
+	public function test_the_export_names_code39_and_its_capitals_box(): void {
+		$user = self::factory()->user->create( array( 'user_email' => 'c39@example.com' ) );
+		Settings::save_prefs(
+			$user,
+			array(
+				'type'        => 'code39',
+				'code39_caps' => true,
+			)
+		);
+		$data = Privacy::export( 'c39@example.com' )['data'][0]['data'];
+		$this->assertContains(
+			array(
+				'name'  => 'Barcode type',
+				'value' => 'Code 39',
+			),
+			$data
+		);
+		$this->assertContains(
+			array(
+				'name'  => 'Use capitals for Code 39',
+				'value' => 'Yes',
+			),
+			$data
 		);
 	}
 

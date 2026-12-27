@@ -69,6 +69,7 @@ Open the Print labels screen, expand "Copy diagnostics", and paste that block in
 == Changelog ==
 
 = 0.1.0 =
+* Added Code 39 as a barcode type, with an optional box to print lowercase SKUs in capitals.
 * Right-to-left and emoji product names are laid out and cut correctly on the print page; the sheet grid stays physical in right-to-left sites.
 * Added the WooCommerce → Print labels screen: search, pick, count, options and Print.
 * Added a "Print labels" bulk action on the product list, which opens the Print labels screen with the selected products.
