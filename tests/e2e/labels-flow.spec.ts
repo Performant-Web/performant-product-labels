@@ -1,5 +1,6 @@
 import { test, expect, type TestInfo } from '@wordpress/e2e-test-utils-playwright';
 import type { RequestUtils } from '@wordpress/e2e-test-utils-playwright';
+import type { Page } from '@playwright/test';
 
 // A SKU per test run without the clock: worker and repeat indexes differ between concurrent or repeated runs.
 function skuFor( testInfo: TestInfo, prefix: string ): string {
@@ -111,6 +112,95 @@ test( 'select three products in the list and apply Print labels', async ( { admi
 	}
 
 	for ( const sku of skus ) {
+		const left = ( await requestUtils.rest( {
+			method: 'GET',
+			path: '/wc/v3/products',
+			params: { sku, status: 'any' },
+		} ) ) as unknown[];
+		expect( left ).toEqual( [] );
+	}
+} );
+
+// Opens the print page from the picker's "Print labels" button; the page opens in a new tab.
+async function openPrintPage( page: Page ): Promise< Page > {
+	const [ tab ] = await Promise.all( [
+		page.context().waitForEvent( 'page' ),
+		page.getByRole( 'button', { name: 'Print labels' } ).click(),
+	] );
+	await tab.waitForLoadState();
+	return tab;
+}
+
+// v0.2 (F7, F8, F9, SPEC §12): Code 39 on a 40 × 30 mm roll, then UPC-A on a 100 × 50 mm roll, from the picker's options.
+test( 'print Code 39, UPC-A and a new roll size', async ( { admin, page, requestUtils } ) => {
+	const products = [
+		{ name: 'Code 39 product', sku: 'PL-CODE39' },
+		{ name: 'Lowercase product', sku: 'pl-lower' },
+		{ name: 'UPC product', sku: '036000291452' },
+	];
+	for ( const { sku } of products ) {
+		await removeProductsWithSku( requestUtils, sku );
+	}
+	const ids: number[] = [];
+
+	try {
+		for ( const { name, sku } of products ) {
+			const product = await requestUtils.rest( {
+				method: 'POST',
+				path: '/wc/v3/products',
+				data: { name, type: 'simple', regular_price: '2.00', sku },
+			} );
+			ids.push( ( product as { id: number } ).id );
+		}
+
+		await admin.visitAdminPage( 'edit.php', 'post_type=product' );
+		for ( const id of ids ) {
+			await page.locator( `input[name="post[]"][value="${ id }"]` ).check();
+		}
+		await page.locator( '#bulk-action-selector-top' ).selectOption( 'perflabels_print' );
+		await page.locator( '#doaction' ).click();
+		await expect( page ).toHaveURL( /page=perflabels/ );
+
+		// Step 1: Code 39 on the 40 × 30 mm roll. The lowercase SKU cannot be Code 39 without the capitals box.
+		await page.locator( 'select[name="layout"]' ).selectOption( 'roll-40x30' );
+		await page.getByRole( 'radio', { name: 'Code 39', exact: true } ).check();
+		const code39Tab = await openPrintPage( page );
+		const code39Cells = code39Tab.locator( '.perflabels-cell' );
+		await expect( code39Cells ).toHaveCount( 3 );
+		await expect( code39Cells.filter( { hasText: 'Code 39 product' } ).locator( 'svg' ) ).toHaveCount( 1 );
+		const lower = code39Cells.filter( { hasText: 'Lowercase product' } );
+		await expect( lower ).toContainText( 'Barcode not possible: SKU has characters Code 39 cannot hold' );
+		await expect( lower.locator( 'svg' ) ).toHaveCount( 0 );
+		await code39Tab.close();
+
+		// Step 2: UPC-A on the 100 × 50 mm roll; the UPC label has an SVG and the page size is 100 mm × 50 mm.
+		await page.locator( 'select[name="layout"]' ).selectOption( 'roll-100x50' );
+		await page.getByRole( 'radio', { name: 'UPC-A', exact: true } ).check();
+		const upcTab = await openPrintPage( page );
+		await expect( upcTab.locator( '.perflabels-cell' ).filter( { hasText: 'UPC product' } ).locator( 'svg' ) ).toHaveCount( 1 );
+
+		// Step 3: the @page size comes from the print page's own style, not from a screenshot.
+		const css = ( await upcTab.locator( 'style' ).allTextContents() ).join( '\n' );
+		expect( css ).toMatch( /@page\s*\{\s*size:\s*100(\.0+)?mm\s+50(\.0+)?mm/ );
+		await upcTab.close();
+	} finally {
+		// Each print saves the user's preferences, so the defaults go back before the next test opens the picker.
+		if ( page.url().includes( 'page=perflabels' ) ) {
+			await page.locator( 'select[name="layout"]' ).selectOption( 'a4-3x8' );
+			await page.getByRole( 'radio', { name: 'Code 128', exact: true } ).check();
+			const restoreTab = await openPrintPage( page );
+			await restoreTab.close();
+		}
+		for ( const id of ids ) {
+			await requestUtils.rest( {
+				method: 'DELETE',
+				path: `/wc/v3/products/${ id }`,
+				params: { force: true },
+			} );
+		}
+	}
+
+	for ( const { sku } of products ) {
 		const left = ( await requestUtils.rest( {
 			method: 'GET',
 			path: '/wc/v3/products',
