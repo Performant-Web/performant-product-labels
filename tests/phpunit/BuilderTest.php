@@ -176,6 +176,27 @@ class BuilderTest extends WP_UnitTestCase {
 		$this->assertSame( '', $this->one( 'G5', $gtin )['svg'] );
 	}
 
+	public function test_upca() {
+		$svg  = static fn( string $n ) => \Performant\ProductLabels\Barcode\Svg::render( \Performant\ProductLabels\Barcode\Ean13::encode( $n ), 9, 9 );
+		$upca = array( 'type' => 'upca' );
+		$this->assertSame( $svg( '0036000291452' ), $this->one( '036000291452', $upca )['svg'] );
+		$bad = $this->one( '036000291453', $upca );
+		$this->assertSame( '', $bad['svg'] );
+		$this->assertSame( 'Barcode not possible: not a valid UPC-A number', $bad['message'] );
+		$this->assertSame( 'Barcode not possible: not a valid UPC-A number', $this->one( '03600029145', $upca )['message'] );
+		wp_delete_post( wc_get_product_id_by_sku( '03600029145' ), true );
+		$this->assertSame( $svg( '0036000291452' ), $this->one( '03600029145', $upca + array( 'check_digit' => true ) )['svg'] );
+
+		$gtin = $upca + array( 'source' => 'gtin' );
+		$this->assertSame( 'no GTIN', $this->one( 'X1', $gtin )['message'] );
+		add_filter( 'perflabels_barcode_source', static fn() => '0036000291452' );
+		$this->assertSame( $svg( '0036000291452' ), $this->one( 'X2', $gtin )['svg'] );
+		remove_all_filters( 'perflabels_barcode_source' );
+		add_filter( 'perflabels_barcode_source', static fn() => '4006381333931' );
+		$this->assertSame( 'Barcode not possible: not a UPC-A number', $this->one( 'X3', $gtin )['message'] );
+		remove_all_filters( 'perflabels_barcode_source' );
+	}
+
 	public function test_filter_cannot_change_the_bars() {
 		add_filter(
 			'perflabels_label_data',

@@ -121,6 +121,13 @@ class PickerTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '100 picks were left out: at most 500', $html );
 	}
 
+	public function test_upca_is_offered_and_the_check_digit_box_names_it() {
+		$id   = $this->simple( 'UPC', 'PK-UPC' );
+		$html = $this->screen( array( 'ids' => (string) $id ) );
+		$this->assertMatchesRegularExpression( '/value="upca"[^>]*> UPC-A/', $html );
+		$this->assertStringContainsString( 'Add the check digit (EAN-13 and UPC-A)', $html );
+	}
+
 	public function test_code39_is_offered_and_preselected_with_its_box() {
 		$id = $this->simple( 'C39', 'PK-C39' );
 		$this->assertMatchesRegularExpression( '/value="code39"/', $this->screen( array( 'ids' => (string) $id ) ) );

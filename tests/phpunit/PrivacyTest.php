@@ -72,6 +72,18 @@ class PrivacyTest extends WP_UnitTestCase {
 		);
 	}
 
+	public function test_the_export_shows_upca(): void {
+		$user = self::factory()->user->create( array( 'user_email' => 'upca@example.com' ) );
+		Settings::save_prefs( $user, array( 'type' => 'upca' ) );
+		$this->assertContains(
+			array(
+				'name'  => 'Barcode type',
+				'value' => 'UPC-A',
+			),
+			Privacy::export( 'upca@example.com' )['data'][0]['data']
+		);
+	}
+
 	public function test_the_export_names_code39_and_its_capitals_box(): void {
 		$user = self::factory()->user->create( array( 'user_email' => 'c39@example.com' ) );
 		Settings::save_prefs(

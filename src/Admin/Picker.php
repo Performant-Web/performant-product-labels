@@ -221,6 +221,7 @@ final class Picker {
 		foreach ( array(
 			'code128' => 'Code 128',
 			'ean13'   => 'EAN-13',
+			'upca'    => 'UPC-A',
 			'code39'  => 'Code 39',
 		) as $value => $text ) {
 			echo '<label><input type="radio" name="type" value="' . esc_attr( $value ) . '"' . checked( $prefs['type'], $value, false ) . '> ' . esc_html( $text ) . '</label> ';
@@ -234,7 +235,7 @@ final class Picker {
 			echo '<option value="' . esc_attr( $value ) . '"' . selected( $prefs['source'], $value, false ) . '>' . esc_html( $text ) . '</option>';
 		}
 		echo '</select></label></p>';
-		echo '<p><label><input type="checkbox" name="check_digit" value="1"' . checked( $prefs['check_digit'], true, false ) . '> ' . esc_html__( 'Add the check digit (EAN-13 only)', 'performant-product-labels' ) . '</label></p>';
+		echo '<p><label><input type="checkbox" name="check_digit" value="1"' . checked( $prefs['check_digit'], true, false ) . '> ' . esc_html__( 'Add the check digit (EAN-13 and UPC-A)', 'performant-product-labels' ) . '</label></p>';
 		echo '<p><label><input type="checkbox" name="per_stock" value="1"> ' . esc_html__( 'One label per unit in stock', 'performant-product-labels' ) . '</label></p>';
 	}
 }
