@@ -9,6 +9,7 @@ namespace Performant\ProductLabels\Tests;
 
 use Performant\ProductLabels\Barcode\Code39;
 use Performant\ProductLabels\Barcode\Svg;
+use Performant\ProductLabels\Barcode\Upca;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -74,6 +75,20 @@ class SvgTest extends TestCase {
 		$this->assertSame( 10, $rects[0][0] );
 		$last = end( $rects );
 		$this->assertSame( $total - 10, $last[0] + $last[2] );
+		foreach ( array( '<text', '<style', '<script', '<image', '<use', 'href', 'xlink', 'url(' ) as $forbidden ) {
+			$this->assertStringNotContainsString( $forbidden, $svg );
+		}
+	}
+
+	public function test_upca_svg_has_the_nine_module_quiet_zone_on_both_sides() {
+		$widths = Upca::encode( '036000291452' );
+		$svg    = Svg::render( $widths, Upca::QUIET_LEFT, Upca::QUIET_RIGHT );
+		$total  = 95 + 18;
+		$this->assertStringContainsString( 'viewBox="0 0 ' . $total . ' 60"', $svg );
+		$rects = $this->rects( $svg );
+		$this->assertSame( 9, $rects[0][0] );
+		$last = end( $rects );
+		$this->assertSame( $total - 9, $last[0] + $last[2] );
 		foreach ( array( '<text', '<style', '<script', '<image', '<use', 'href', 'xlink', 'url(' ) as $forbidden ) {
 			$this->assertStringNotContainsString( $forbidden, $svg );
 		}

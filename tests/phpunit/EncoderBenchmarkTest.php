@@ -14,10 +14,11 @@ use Performant\ProductLabels\Barcode\Code128;
 use Performant\ProductLabels\Barcode\Code39;
 use Performant\ProductLabels\Barcode\Ean13;
 use Performant\ProductLabels\Barcode\Svg;
+use Performant\ProductLabels\Barcode\Upca;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Times Code128 and EAN-13 encode plus SVG render for 500 fixed inputs.
+ * Times Code128, EAN-13, Code 39 and UPC-A encode plus SVG render for 500 fixed inputs each.
  *
  * @group benchmark
  */
@@ -77,6 +78,30 @@ class EncoderBenchmarkTest extends TestCase {
 			$gtins[] = Ean13::with_check_digit( sprintf( '%012d', 400000000000 + $i * 7919 ) );
 		}
 		return $gtins;
+	}
+
+	/**
+	 * 500 UPC-A numbers encode and render within the SPEC §10 budget (v0.2 row); the measured time is in the message.
+	 */
+	public function test_five_hundred_upca_encode_and_render_under_the_budget() {
+		$upcs = array();
+		for ( $i = 0; $i < 500; $i++ ) {
+			$upcs[] = Upca::with_check_digit( sprintf( '%011d', 3600000000 + $i * 7919 ) );
+		}
+
+		$start = hrtime( true );
+		$bytes = 0;
+		foreach ( $upcs as $upc ) {
+			$bytes += strlen( Svg::render( Upca::encode( $upc ), Upca::QUIET_LEFT, Upca::QUIET_RIGHT ) );
+		}
+		$elapsed_ms = ( hrtime( true ) - $start ) / 1e6;
+
+		$this->assertGreaterThan( 0, $bytes );
+		$this->assertLessThan(
+			self::BUDGET_MS,
+			$elapsed_ms,
+			sprintf( 'UPC-A encoder took %.2f ms for 500 barcodes; budget is %d ms.', $elapsed_ms, self::BUDGET_MS )
+		);
 	}
 
 	/**
