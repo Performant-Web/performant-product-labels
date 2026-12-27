@@ -38,7 +38,7 @@ class DiagnosticsTest extends WP_UnitTestCase {
 			$this->assertArrayHasKey( $key, $facts );
 		}
 		$this->assertSame( PERFLABELS_VERSION, $facts['Plugin version'] );
-		$this->assertStringStartsWith( '6 (a4-3x8', $facts['Layouts'] );
+		$this->assertStringStartsWith( '8 (a4-3x8', $facts['Layouts'] );
 	}
 
 	public function test_layout_filter_rows_are_counted() {
@@ -51,7 +51,7 @@ class DiagnosticsTest extends WP_UnitTestCase {
 			}
 		);
 		$facts = Diagnostics::facts();
-		$this->assertStringStartsWith( '7 (', $facts['Layouts'] );
+		$this->assertStringStartsWith( '9 (', $facts['Layouts'] );
 		$this->assertSame( '1', $facts['Layout rows ignored'] );
 	}
 

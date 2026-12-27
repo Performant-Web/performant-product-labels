@@ -23,6 +23,8 @@ Sheet sizes included:
 * US Letter, 3 × 10 (66.7 × 25.4 mm)
 * US Letter, 2 × 5 (101.6 × 50.8 mm)
 * Roll, 50 × 25 mm (one label per page)
+* Roll, 40 × 30 mm (one label per page)
+* Roll, 100 × 50 mm (one label per page)
 
 Check the sizes against your label maker's template before you buy sheets, and use the Calibration page (below) to line the printout up with your sheets.
 
@@ -69,6 +71,7 @@ Open the Print labels screen, expand "Copy diagnostics", and paste that block in
 == Changelog ==
 
 = 0.1.0 =
+* Added two roll sizes: 40 × 30 mm and 100 × 50 mm.
 * Added UPC-A as a barcode type; "Add the check digit" now also completes 11-digit UPC-A numbers.
 * Added Code 39 as a barcode type, with an optional box to print lowercase SKUs in capitals.
 * Right-to-left and emoji product names are laid out and cut correctly on the print page; the sheet grid stays physical in right-to-left sites.
