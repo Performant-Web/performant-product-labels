@@ -7,6 +7,7 @@
 
 namespace Performant\ProductLabels\Tests;
 
+use Performant\ProductLabels\Barcode\Code39;
 use Performant\ProductLabels\Barcode\Svg;
 use PHPUnit\Framework\TestCase;
 
@@ -59,6 +60,20 @@ class SvgTest extends TestCase {
 
 	public function test_output_has_no_external_or_text_content() {
 		$svg = Svg::render( self::WIDTHS, 10, 10 );
+		foreach ( array( '<text', '<style', '<script', '<image', '<use', 'href', 'xlink', 'url(' ) as $forbidden ) {
+			$this->assertStringNotContainsString( $forbidden, $svg );
+		}
+	}
+
+	public function test_code_39_svg_has_the_ten_module_quiet_zone_on_both_sides() {
+		$widths = Code39::encode( 'ABC-123' );
+		$svg    = Svg::render( $widths, Code39::QUIET_ZONE, Code39::QUIET_ZONE );
+		$total  = array_sum( $widths ) + 20;
+		$this->assertStringContainsString( 'viewBox="0 0 ' . $total . ' 60"', $svg );
+		$rects = $this->rects( $svg );
+		$this->assertSame( 10, $rects[0][0] );
+		$last = end( $rects );
+		$this->assertSame( $total - 10, $last[0] + $last[2] );
 		foreach ( array( '<text', '<style', '<script', '<image', '<use', 'href', 'xlink', 'url(' ) as $forbidden ) {
 			$this->assertStringNotContainsString( $forbidden, $svg );
 		}

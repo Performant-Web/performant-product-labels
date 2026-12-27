@@ -65,6 +65,16 @@ Read on 2026-12-25 from the WordPress.org plugin API and plugin pages; no plugin
 | Thermal roll sizes | v0.1: one roll size; others later | F2 |
 | Print from the product list | v0.1: a bulk action | F1 |
 
+**v0.2 rows** (the "later" rows above, written as features; v0.1 rows are unchanged):
+
+| Their free version | Ours | Where |
+| --- | --- | --- |
+| UPC | **v0.2**: UPC-A, drawn by our own encoder | F8 |
+| Code 39 | **v0.2**: own encoder | F7 |
+| GS1 | not written: the SPEC does not say which GS1 symbol is meant | §15 item 8 |
+| QR, DataMatrix | not in v0.2: needs a library or a large encoder (a decision for Mike) | §7 |
+| Thermal roll sizes | **v0.2**: more rows in the sheet-size table | F9 |
+
 ## 5. Search keywords
 
 | Field | Value |
@@ -111,6 +121,16 @@ What v0.1 does, all of it free.
 - **Shipping labels and order labels:** another job.
 - **UPC, Code 39, GS1:** later.
 
+**v0.2 (the second version, all of it free).** Written from the "later" lines above. Nothing in v0.2 sends data off the site, adds a dependency or stores new personal data.
+
+| Capability | In v0.2 |
+| --- | --- |
+| **v0.2:** Code 39 as a barcode type, from our own encoder | yes (F7) |
+| **v0.2:** UPC-A as a barcode type, from our own code (EAN-13 with a leading zero) | yes (F8) |
+| **v0.2:** More roll sizes in the sheet-size table | yes (F9) |
+
+**Later still, not written into this SPEC** (each needs a decision from Mike; see the pull request that added v0.2): QR and DataMatrix; a layout editor; logo and image labels; fonts; GS1 (not defined here, §15 item 8).
+
 ## 8. User flows and acceptance criteria
 
 Terms. A **label** is one printed cell. A **sheet size** is a row of the table in §9 (page size, columns, rows, cell size, margins). A **barcode source** is the SKU, or the product's GTIN where WooCommerce provides one (§15 item 2).
@@ -144,6 +164,27 @@ Terms. A **label** is one printed cell. A **sheet size** is a row of the table i
    - [ ] Given no products picked, then "Pick products to print labels" and the picker, not an empty page.
    - [ ] Given a product with no SKU, then the label prints with the name and "no SKU", no bars.
 
+### v0.2 features
+
+Terms are as above. The Must never rules apply unchanged: a barcode a type cannot hold prints no bars and says so (Must never 2).
+
+7. **F7 (v0.2): Code 39.** "Code 39" is added to the barcode type select (F3). Its states: the select and the label, no new screen.
+   - [ ] Given a SKU made only of characters in the Code 39 table and the type Code 39, then the label has the name, the SKU as text and a Code 39 SVG whose bars equal the known pattern in the test table, with start and stop characters.
+   - [ ] Given a SKU with a character Code 39 cannot hold (or an empty SKU), then no bars are drawn and the label says "Barcode not possible: SKU has characters Code 39 cannot hold" (or "no SKU").
+   - [ ] Given lowercase letters, then the label does not change the case silently: no bars and the message above, unless the owner ticks "Use capitals for Code 39" (default off, kept in `perflabels_prefs`).
+   - [ ] Given a user without `edit_products`, then the type cannot be used: the screen and the post are refused as in F1.
+   - [ ] Given any Code 39 label, then it has a quiet zone and the bars are SVG rectangles, as in F3.
+8. **F8 (v0.2): UPC-A.** "UPC-A" is added to the barcode type select. Its states: the select and the label.
+   - [ ] Given a 12-digit number with a correct check digit, then the SVG is the bar pattern of the EAN-13 for "0" plus those digits (known table in the test).
+   - [ ] Given a wrong check digit or a number that is not 12 digits, then no bars and a message on the label. An 11-digit number gets the check digit computed only if the owner ticks the existing "Add the check digit" (default off).
+   - [ ] Given UPC-A chosen and the source holds a 13-digit GTIN starting with 0 and a correct check digit, then it is drawn as UPC-A from its last 12 digits; any other 13-digit number gets the message "Barcode not possible: not a UPC-A number".
+   - [ ] Given a user without `edit_products`, then refused as in F1.
+9. **F9 (v0.2): More roll sizes.** The layout select (F2) lists the new roll rows. Its states: the select, the preview and the print page.
+   - [ ] Given each new roll row, then it shows one label per page, and the preview and the `@page` size equal the row in millimetres.
+   - [ ] Given a roll row whose cell does not fit its page, then the row is ignored and the table test fails (as for every row, §12 `LayoutsTest`).
+   - [ ] Given a user who chose a layout that a later version removed, then the default layout is used and the screen says so; nothing is deleted.
+   - [ ] Given a user without `manage_woocommerce`, then the offsets of the new rows cannot be changed (as F5).
+
 ## 9. Design
 
 **Components** (one job each):
@@ -164,6 +205,10 @@ Terms. A **label** is one printed cell. A **sheet size** is a row of the table i
 | 12 | `Lifecycle` | Requirement check, uninstall | WordPress |
 | 13 | `Privacy` | Personal-data exporter, eraser and privacy-policy text for `perflabels_prefs` (§13) | 11 |
 | 14 | `Admin\Diagnostics` | The Copy diagnostics block and the Site Health → Info section | 4, 11 |
+| 15 | `Barcode\Code39` (**v0.2**) | Encodes a string to a list of bar widths with start and stop characters; returns an error for unsupported characters (F7) | none |
+| 16 | `Barcode\Upca` (**v0.2**) | Validates 12 digits and the check digit, or accepts a 13-digit number that starts with 0; hands the 13 digits to `Barcode\Ean13` (F8) | 2 |
+
+`Barcode\Svg` (3) also draws components 15 and 16; `Layouts\Table` (4) gains the new roll rows (F9). No other component changes.
 
 **Data:**
 
@@ -193,6 +238,8 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 | `src/Admin/Picker`, `BulkAction`, `Settings` | F1, F2, F5, F6 | administrator, shop_manager |
 | `src/Lifecycle` | §14 | administrator |
 | `src/Privacy` | §13 | administrator |
+| `src/Barcode/Code39` (**v0.2**) | F7 | administrator, shop_manager |
+| `src/Barcode/Upca` (**v0.2**) | F8 | administrator, shop_manager |
 
 ## 10. Performance budget
 
@@ -204,6 +251,8 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 | Picker screen | ≤ 15 queries on the large fixture | a test |
 | Encoder | 500 barcodes in under 200 ms of PHP time | a PHPUnit benchmark recorded nightly, not a PR gate |
 | Background work | none | |
+| **v0.2:** print page of 500 labels with Code 39 or UPC-A | same as the 500-label row above: no more queries, no more HTML than Code 128 beyond the bars | the same test, run for each barcode type |
+| **v0.2:** encoder | 500 Code 39 and 500 UPC-A barcodes each under 200 ms of PHP time | the same benchmark, recorded nightly |
 
 ## 11. Compatibility
 
@@ -230,6 +279,12 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 | P3, F3 | PHPUnit `SourceTest` | Name, SKU, price, GTIN read; price follows the shop's tax display |
 | Must never 3 | PHPUnit `NoRequestTest` | No outbound request on any screen |
 | §14 | PHPUnit `LifecycleTest` | Uninstall removes the option and user meta |
+| F7 (**v0.2**) | PHPUnit `Code39Test` (known strings and bar patterns with start and stop, unsupported characters, empty, lowercase with and without the box) | Bars equal the published pattern; unsupported input returns an error |
+| F8 (**v0.2**) | PHPUnit `UpcaTest` (known numbers, wrong check digit, 11 and 13 digits, a 13-digit number that does not start with 0) | Bars equal the EAN-13 pattern with a leading zero; invalid input refused |
+| F7, F8 (**v0.2**) | PHPUnit `SvgTest` extended | Quiet zone present and no external reference for both new types |
+| F9 (**v0.2**) | PHPUnit `LayoutsTest` extended | Each new roll row fits its page; CSS matches the row; a removed layout falls back to the default |
+| F7, F8, F9 (**v0.2**) | PHPUnit `CapabilityTest` extended; `NoWriteTest` and `NoRequestTest` run with each new type | Refused without `edit_products`; no write and no outbound request |
+| F7, F8, F9 (**v0.2**) | Playwright `labels-flow.spec` extended | Each new type and roll row can be chosen and the print page renders; the empty and error messages show |
 
 Edge cases to test: a SKU of 1 character and of 80 characters; a SKU with spaces and with `~`; lowercase; a name with emoji or right-to-left text; a price of 0; a variable product with 30 variations; a count of 0 or 1000 (clamped 1 to 999); a user without a SKU anywhere; a layout filter that returns an invalid row (ignored); multisite.
 
@@ -253,6 +308,13 @@ Edge cases to test: a SKU of 1 character and of 80 characters; a SKU with spaces
 3. The sheet-size table values (§9) against the makers' published templates, and which sizes to ship. The developer verifies and records them.
 4. Whether a "Keep data on uninstall" box is worth it. Provisional (planner, 2026-12-26, #25): yes, a box in the printer offset form, off by default (§9 Data, §14).
 5. Whether UPC-A is added as EAN-13 with a leading zero. The developer decides with a test table.
+
+**v0.2 questions:**
+
+6. **v0.2:** The exact roll sizes to add in F9. Starting values 40×30 mm and 100×50 mm, one label per page, to be checked against the makers' published sizes like §15 item 3. The developer verifies and records them.
+7. **v0.2:** The Code 39 character table and whether a check character is wanted (none is specified here). The developer cites the edition in the test file.
+8. **v0.2:** Which GS1 symbol "GS1" means in the parity table. This SPEC does not say, so it is not written until someone defines it.
+9. **v0.2:** Item 5 is answered for v0.2: UPC-A is added (F8), as its own component that reuses the EAN-13 encoder.
 
 ## 16. Sources
 

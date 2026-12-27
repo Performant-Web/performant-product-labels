@@ -81,7 +81,11 @@ test.describe( 'Org pain suite: our entry points', () => {
 
 		const before = wpCli( 'option get perflabels_offsets --format=json' );
 		for ( const { action, method } of ACTIONS ) {
-			await expectRefused( await send( anonymous, action, method, null ), `${ action } as anonymous` );
+			// No admin_post_nopriv_* hook exists (the plugin adds none), so core answers a logged-out call with
+			// wp_die( '', 400 ): wp-admin/admin-post.php, lines 46-47 in WordPress 7.2.
+			const loggedOut = await send( anonymous, action, method, null );
+			expect( loggedOut.status(), `${ action } as anonymous` ).toBe( 400 );
+			await expectRefused( loggedOut, `${ action } as anonymous` );
 
 			// A subscriber with a nonce that is valid for them: the capability check refuses.
 			const own = await nonceFor( subscriber, action );
