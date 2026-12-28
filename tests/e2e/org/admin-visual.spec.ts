@@ -102,7 +102,8 @@ for ( const direction of [ 'ltr', 'rtl' ] as const ) {
 			await expect( page.locator( 'input[name^="picks["]' ) ).toHaveValue( '3' );
 			const [ tab ] = await Promise.all( [
 				page.waitForEvent( 'popup', { timeout: 30000 } ),
-				page.getByRole( 'button', { name: 'Print labels' } ).click(),
+				// Submit the form rather than click: with the forced right-to-left direction core's admin menu backdrop sits over the button, so a pointer click never lands.
+				page.locator( 'form[target="_blank"]' ).evaluate( ( form: HTMLFormElement ) => form.requestSubmit() ),
 			] );
 			await tab.waitForLoadState();
 			await expect( tab.locator( '.perflabels-cell' ) ).toHaveCount( 3 );
