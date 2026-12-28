@@ -3,6 +3,8 @@ Tags: barcode, labels, woocommerce, sku, print labels
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.0
+WC requires at least: 11.2
+WC tested up to: 11.4.1
 Stable tag: 0.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,7 +15,7 @@ Print product and shelf labels with name, SKU, price and a barcode on common lab
 
 Barcode labels for WooCommerce products, printed from your browser on the sheets and rolls you already own. It is a WooCommerce barcode generator and product label printing tool that runs on your own site.
 
-Pick products from the list or search for them, choose how many labels each product gets (a count per product, or one per unit in stock), then pick a sheet size. Each label shows the product name, its SKU, an optional price, and a barcode: a SKU barcode in Code 128, or an EAN-13 barcode. Press Print and the labels open in a print-ready page.
+Pick products from the list or search for them, choose how many labels each product gets (a count per product, or one per unit in stock), then pick a sheet size. Each label shows the product name, its SKU, an optional price, and a barcode. The default is a SKU barcode in Code 128; you can choose EAN-13, UPC-A or Code 39, and build the barcode from the SKU or from the product's GTIN. Press Print and the labels open in a print-ready page.
 
 Sheet sizes included:
 
@@ -50,11 +52,11 @@ Labels rarely print exactly where the outlines are on your sheet. Set a one-time
 
 = Which barcodes does it make? =
 
-Code 128 from the SKU, or EAN-13. For EAN-13 you need a 13-digit GTIN, or 12 digits with "Add the check digit (EAN-13 and UPC-A)" ticked, which completes the check digit for you. QR codes are not included.
+Four types: Code 128, EAN-13, UPC-A and Code 39. Code 128 and Code 39 take any SKU or GTIN whose characters they can hold; Code 39 prints lowercase letters only if you tick "Use capitals for Code 39", which turns them into capitals. EAN-13 needs a 13-digit number, or 12 digits with "Add the check digit (EAN-13 and UPC-A)" ticked, which completes the check digit for you. UPC-A needs 12 digits (or 11 with that box ticked), or 13 digits that start with 0. A label whose number does not fit its barcode type prints no bars and says why. QR codes are not included.
 
 = Where does the GTIN come from? =
 
-From WooCommerce's own GTIN field on each product. The plugin reads it and does not change it.
+From WooCommerce's own GTIN field on each product. Choose "GTIN" under "Barcode source" to print it instead of the SKU. The plugin reads the field and does not change it.
 
 = What is stored? =
 
@@ -62,7 +64,7 @@ Each user's last choices (layout, options and the Print labels screen settings) 
 
 = What happens when I delete the plugin? =
 
-Deleting the plugin removes its printer offsets and each user's print preferences. If you tick "Keep print settings when the plugin is deleted" first, those are kept. Products are never changed.
+Deleting the plugin removes its printer offsets and each user's print preferences. If you tick "Keep print settings when the plugin is deleted" first, those are kept. On a multisite network each site follows its own tick box, and a user's print preferences are removed only when no site keeps them. Products are never changed.
 
 = How do I get help? =
 
@@ -74,7 +76,7 @@ Open the Print labels screen, expand "Copy diagnostics", and paste that block in
 * Added two roll sizes: 40 × 30 mm and 100 × 50 mm.
 * Added UPC-A as a barcode type; "Add the check digit" now also completes 11-digit UPC-A numbers.
 * Added Code 39 as a barcode type, with an optional box to print lowercase SKUs in capitals.
-* Right-to-left and emoji product names are laid out and cut correctly on the print page; the sheet grid stays physical in right-to-left sites.
+* Right-to-left and emoji product names take their own text direction on the print page and are cut with an ellipsis inside their label; the sheet grid stays physical in right-to-left sites.
 * Added the WooCommerce → Print labels screen: search, pick, count, options and Print.
 * Added a "Print labels" bulk action on the product list, which opens the Print labels screen with the selected products.
 * Added a notice on the Plugins screen, and nothing else, when WooCommerce is missing or older than 11.2.
