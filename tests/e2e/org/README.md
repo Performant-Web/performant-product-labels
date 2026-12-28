@@ -14,7 +14,7 @@ The shared end-to-end tests every Performant plugin runs. They encode the factor
 | `textdomain.spec.ts` | no early text-domain loading notices in a non-English locale; our screen's heading translated. The German translation is a test-only fixture (`tests/e2e/fixtures/`), not shipped | present |
 | `a11y.spec.ts` | axe-core on each of our screens: no serious or critical violations. The picker (empty, with two picks and the offsets block, after an offset saved past 10 mm), the calibration page and the print page | present |
 | `admin-visual.spec.ts` | screenshots of our screens, left-to-right and right-to-left | with the first screen |
-| `no-email.spec.ts` | no `wp_mail()` call SPEC does not name | with the first setting |
+| `no-email.spec.ts` | no `wp_mail()` call SPEC does not name: activation, the main flow, the print and calibration pages, the offsets save and the Keep-data box, due cron. The test-only fixture `tests/e2e/fixtures/mail-logger.php` logs each call and sends nothing | present |
 | `upgrade.spec.ts` | upgrading from every released version keeps data and settings | after the first release |
 
 The specs "with the first screen" are in the pilot plugins, ready to copy: [Activity Log's `tests/e2e/org/`](https://github.com/Performant-Web/performant-activity-log/tree/main/tests/e2e/org).
