@@ -13,7 +13,7 @@ The shared end-to-end tests every Performant plugin runs. They encode the factor
 | `frontend-zero.spec.ts` | no added front-end queries; time recorded, not gated (row 109) | present |
 | `textdomain.spec.ts` | no early text-domain loading notices in a non-English locale; our screen's heading translated | with the first screen |
 | `a11y.spec.ts` | axe-core on each of our screens: no serious or critical violations. The picker (empty, with two picks and the offsets block, after an offset saved past 10 mm), the calibration page and the print page | present |
-| `admin-visual.spec.ts` | screenshots of our screens, left-to-right and right-to-left | with the first screen |
+| `admin-visual.spec.ts` | screenshots of our screens, left-to-right and right-to-left: the picker (empty, and with two picks and the offsets block), the calibration page and the print page. Right-to-left uses the test-only `fixtures/force-rtl.php` (core's RTL Tester approach), copied in and removed by the spec. Baselines are never made by hand: `bin/check --baselines`, run by `visual-baselines.yml` on the PR's branch | present |
 | `no-email.spec.ts` | no `wp_mail()` call SPEC does not name | with the first setting |
 | `upgrade.spec.ts` | upgrading from every released version keeps data and settings | after the first release |
 
