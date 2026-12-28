@@ -27,6 +27,11 @@ export function deliberateNotice( on: boolean ): void {
 	);
 }
 
+/** The tests site's language (WPLANG), set through WP-CLI. The org textdomain spec sets it to de_DE and back. */
+export function siteLanguage( locale: string ): void {
+	testsCli( `wp option update WPLANG ${ locale }` );
+}
+
 export function readDebugLog(): string {
 	return testsCli( 'cat wp-content/debug.log 2>/dev/null || true' );
 }
