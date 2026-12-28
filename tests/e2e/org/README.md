@@ -11,7 +11,7 @@ The shared end-to-end tests every Performant plugin runs. They encode the factor
 | `security.spec.ts` | every entry point of ours refuses anonymous users, subscribers and missing or wrong nonces | present; the three admin-post actions, and a new entry point fails the spec until it is added |
 | `autoload.spec.ts` | autoloaded options grow by at most 2 KB from before a first activation to after the main flow | present |
 | `frontend-zero.spec.ts` | no added front-end queries; time recorded, not gated (row 109) | present |
-| `textdomain.spec.ts` | no early text-domain loading notices in a non-English locale; our screen's heading translated | with the first screen |
+| `textdomain.spec.ts` | no early text-domain loading notices in a non-English locale; our screen's heading translated. The German translation is a test-only fixture (`tests/e2e/fixtures/`), not shipped | present |
 | `a11y.spec.ts` | axe-core on each of our screens: no serious or critical violations. The picker (empty, with two picks and the offsets block, after an offset saved past 10 mm), the calibration page and the print page | present |
 | `admin-visual.spec.ts` | screenshots of our screens, left-to-right and right-to-left | with the first screen |
 | `no-email.spec.ts` | no `wp_mail()` call SPEC does not name | with the first setting |
