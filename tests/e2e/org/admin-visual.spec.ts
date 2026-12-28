@@ -63,7 +63,11 @@ for ( const direction of [ 'ltr', 'rtl' ] as const ) {
 		test( 'the Print labels screen, empty', async ( { admin, page } ) => {
 			await admin.visitAdminPage( SCREEN, SCREEN_QUERY );
 			await expect( page.getByText( 'Pick products to print labels' ) ).toBeVisible();
-			await expect( page.locator( 'html' ) ).toHaveAttribute( 'dir', direction );
+			if ( direction === 'rtl' ) {
+				await expect( page.locator( 'body' ) ).toHaveClass( /\brtl\b/ );
+			} else {
+				await expect( page.locator( 'body' ) ).not.toHaveClass( /\brtl\b/ );
+			}
 
 			await expect( page.locator( '#wpbody-content' ) ).toHaveScreenshot( `picker-empty-${ direction }.png`, {
 				animations: 'disabled',
@@ -95,8 +99,9 @@ for ( const direction of [ 'ltr', 'rtl' ] as const ) {
 		test( 'the print page, 3 labels of one product', async ( { admin, page } ) => {
 			await admin.visitAdminPage( SCREEN, `${ SCREEN_QUERY }&ids=${ ids[ 1 ] }` );
 			await page.locator( 'input[name^="picks["]' ).fill( '3' );
+			await expect( page.locator( 'input[name^="picks["]' ) ).toHaveValue( '3' );
 			const [ tab ] = await Promise.all( [
-				page.context().waitForEvent( 'page' ),
+				page.waitForEvent( 'popup', { timeout: 30000 } ),
 				page.getByRole( 'button', { name: 'Print labels' } ).click(),
 			] );
 			await tab.waitForLoadState();
