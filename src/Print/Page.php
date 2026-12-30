@@ -7,6 +7,7 @@
 
 namespace Performant\ProductLabels\Print; // phpcs:ignore PHPCompatibility.Keywords.ForbiddenNames -- SPEC §9 names it Print\Page; PHP 8 allows it.
 
+use Performant\ProductLabels\Admin\Logo;
 use Performant\ProductLabels\Admin\Settings;
 use Performant\ProductLabels\Labels\Builder;
 use Performant\ProductLabels\Layouts\Custom;
@@ -55,7 +56,7 @@ final class Page {
 		}
 
 		// One query for the non-autoloaded options, so custom sheet sizes add none to the budget (SPEC §10).
-		wp_prime_option_caches( array( Settings::OFFSETS_OPTION, Settings::KEEP_OPTION, Custom::OPTION ) );
+		wp_prime_option_caches( array( Settings::OFFSETS_OPTION, Settings::KEEP_OPTION, Custom::OPTION, Logo::OPTION ) );
 		$layout  = Table::get( is_string( $request['layout'] ?? null ) ? $request['layout'] : Table::DEFAULT );
 		$options = self::options( $request );
 		if ( null === $layout || null === $options ) {
@@ -80,9 +81,33 @@ final class Page {
 		);
 
 		$offsets = Settings::offset( $layout['id'] );
+		$logo    = self::logo( Logo::id( $layout['id'] ) );
 		return array(
 			'status' => 200,
-			'body'   => self::render( Builder::build( $picks, $options, $layout ), $layout, $offsets['x'], $offsets['y'] ),
+			'body'   => self::render( Builder::build( $picks, $options, $layout ), $layout, $offsets['x'], $offsets['y'], $logo['url'], $logo['off_site'] ),
+		);
+	}
+
+	/**
+	 * The layout image's URL, only when it is served from this site (SPEC §6 Must never 3).
+	 *
+	 * @param int $id Attachment ID, 0 for none.
+	 * @return array{url:string,off_site:bool}
+	 */
+	private static function logo( int $id ): array {
+		$url = $id > 0 ? wp_get_attachment_image_url( $id, 'medium' ) : false;
+		if ( ! is_string( $url ) || '' === $url ) {
+			return array(
+				'url'      => '',
+				'off_site' => false,
+			);
+		}
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		$ours = array( wp_parse_url( home_url(), PHP_URL_HOST ), wp_parse_url( site_url(), PHP_URL_HOST ) );
+		$ok   = is_string( $host ) && in_array( strtolower( $host ), array_map( 'strtolower', array_filter( $ours, 'is_string' ) ), true );
+		return array(
+			'url'      => $ok ? $url : '',
+			'off_site' => ! $ok,
 		);
 	}
 
@@ -148,21 +173,24 @@ final class Page {
 	 * @param array<string,mixed> $layout A Layouts\Table row.
 	 * @param float               $x      Horizontal offset in mm.
 	 * @param float               $y      Vertical offset in mm.
+	 * @param string              $logo     Site-hosted image URL for every label, or ''.
+	 * @param bool                $off_site The layout's image is not on this site, so it is left out.
 	 */
-	public static function render( array $built, array $layout, float $x, float $y ): string {
+	public static function render( array $built, array $layout, float $x, float $y, string $logo = '', bool $off_site = false ): string {
+		$image  = '' === $logo ? '' : '<div class="perflabels-logo"><img src="' . esc_url( $logo ) . '" alt=""></div>';
 		$sheets = '';
 		foreach ( $built['pages'] as $page ) {
 			$sheets .= '<section class="perflabels-sheet">';
 			foreach ( $page as $i => $label ) {
-				$sheets .= '<div class="perflabels-cell c' . (int) $i . '">' . self::label( $label ) . '</div>';
+				$sheets .= '<div class="perflabels-cell c' . (int) $i . '">' . $image . self::label( $label ) . '</div>';
 			}
 			$sheets .= '</section>';
 		}
 
 		return '<!doctype html><html lang="' . esc_attr( get_bloginfo( 'language' ) ) . '"><head><meta charset="utf-8">'
 			. '<title>' . esc_html__( 'Print labels', 'performant-product-labels' ) . '</title>'
-			. '<style>' . self::css( $layout, $x, $y ) . '</style></head><body>'
-			. self::toolbar( (int) $built['printed'], (int) $built['total'], (int) $built['left_out'] )
+			. '<style>' . self::css( $layout, $x, $y ) . '</style></head><body' . ( '' === $logo ? '' : ' class="has-logo"' ) . '>'
+			. self::toolbar( (int) $built['printed'], (int) $built['total'], (int) $built['left_out'], $off_site )
 			. $sheets . '</body></html>';
 	}
 
@@ -189,11 +217,12 @@ final class Page {
 	/**
 	 * Print and Back buttons, and the left-out notice.
 	 *
-	 * @param int $printed  Labels on the page.
-	 * @param int $total    Labels asked for.
-	 * @param int $left_out Labels cut by the cap.
+	 * @param int  $printed  Labels on the page.
+	 * @param int  $total    Labels asked for.
+	 * @param int  $left_out Labels cut by the cap.
+	 * @param bool $off_site The layout's image is not stored on this site.
 	 */
-	private static function toolbar( int $printed, int $total, int $left_out ): string {
+	private static function toolbar( int $printed, int $total, int $left_out, bool $off_site ): string {
 		$html = '<div class="perflabels-toolbar"><button type="button" onclick="window.print()">' . esc_html__( 'Print', 'performant-product-labels' ) . '</button> '
 			. '<a href="' . esc_url( admin_url( 'admin.php?page=perflabels' ) ) . '">' . esc_html__( 'Back', 'performant-product-labels' ) . '</a>';
 		if ( $left_out > 0 ) {
@@ -206,6 +235,9 @@ final class Page {
 					$left_out
 				)
 			) . '</p>';
+		}
+		if ( $off_site ) {
+			$html .= '<p>' . esc_html__( 'The image for this layout is not stored on this site, so the labels are printed without it.', 'performant-product-labels' ) . '</p>';
 		}
 		return $html . '</div>';
 	}
@@ -226,7 +258,8 @@ final class Page {
 			. '.perflabels-sheet:last-of-type{break-after:auto}'
 			. '.perflabels-cell{position:absolute;overflow:hidden;break-inside:avoid;padding:1mm}'
 			. '.perflabels-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:bold}'
-			. '.perflabels-bars{height:45%}.perflabels-bars svg{display:block;width:100%;height:100%}'
+			. '.perflabels-logo{height:20%}.perflabels-logo img{display:block;max-height:100%;max-width:100%;object-fit:contain}'
+			. '.perflabels-bars{height:45%}.has-logo .perflabels-bars{height:40%}.perflabels-bars svg{display:block;width:100%;height:100%}'
 			. '.perflabels-sku,.perflabels-price{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:2.5mm}';
 		for ( $i = 0, $n = Table::cells_per_page( $layout ); $i < $n; $i++ ) {
 			$col  = $i % $layout['cols'];

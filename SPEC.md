@@ -205,7 +205,7 @@ Terms are as above. The Must never rules apply unchanged: a barcode a type canno
 | 4 | `Layouts\Table` | The sheet-size table: page, grid, cell, margins; one roll row | none |
 | 5 | `Labels\Source` | Reads name, SKU, price and GTIN from products and variations; never writes | WooCommerce |
 | 6 | `Labels\Builder` | Turns picked rows and counts into label data, applying the cap | 3, 4, 5 |
-| 7 | `Print\Page` | The print-styled page: grid, `@page` CSS, offset | 4, 6 |
+| 7 | `Print\Page` | The print-styled page: grid, `@page` CSS, offset, and the layout's image (v0.3) | 4, 6 |
 | 8 | `Print\Calibration` | The calibration page | 4 |
 | 9 | `Admin\Picker` | The Print labels screen: search, counts, options | 5, 6 |
 | 10 | `Admin\BulkAction` | The bulk action on the product list (classic and HPOS-free; products only) | 9 |
@@ -297,6 +297,7 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 | F8 (**v0.2**) | PHPUnit `UpcaTest` (known numbers, wrong check digit, 11 and 13 digits, a 13-digit number that does not start with 0) | Bars equal the EAN-13 pattern with a leading zero; invalid input refused |
 | F7, F8 (**v0.2**) | PHPUnit `SvgTest` extended | Quiet zone present and no external reference for both new types |
 | F9 (**v0.2**) | PHPUnit `LayoutsTest` extended | Each new roll row fits its page; CSS matches the row; a removed layout falls back to the default |
+| Must never 3 (**v0.3**) | PHPUnit `PrintPageTest` extended; Playwright `labels-flow.spec` | The layout's image starts every cell, only when stored on this site; none, deleted, non-image or off-site draws nothing; 500 labels stay in budget; the image loads |
 | F7, F8, F9 (**v0.2**) | PHPUnit `CapabilityTest` extended; `NoWriteTest` and `NoRequestTest` run with each new type | Refused without `edit_products`; no write and no outbound request |
 | F7, F8, F9 (**v0.2**) | Playwright `labels-flow.spec` extended | Each new type and roll row can be chosen and the print page renders; the empty and error messages show |
 
