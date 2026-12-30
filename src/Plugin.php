@@ -55,6 +55,7 @@ final class Plugin {
 			Admin\BulkAction::register();
 			Admin\Settings::register();
 			Admin\LayoutEditor::register();
+			Admin\Logo::register();
 			Admin\Diagnostics::register();
 		}
 

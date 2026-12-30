@@ -79,6 +79,7 @@ Open the Print labels screen, expand "Copy diagnostics", and paste that block in
 
 = 0.1.0 =
 * Added a "Custom sheet sizes" section on the Print labels screen to add, edit and delete your own sheet sizes.
+* Added an "Image on the labels" choice per sheet size on the Print labels screen (the image is printed in a later release).
 * Added two roll sizes: 40 × 30 mm and 100 × 50 mm.
 * Added UPC-A as a barcode type; "Add the check digit" now also completes 11-digit UPC-A numbers.
 * Added Code 39 as a barcode type, with an optional box to print lowercase SKUs in capitals.

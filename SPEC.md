@@ -217,6 +217,7 @@ Terms are as above. The Must never rules apply unchanged: a barcode a type canno
 | 16 | `Barcode\Upca` (**v0.2**) | Validates 12 digits and the check digit, or accepts a 13-digit number that starts with 0; hands the 13 digits to `Barcode\Ean13` (F8) | 2 |
 | 17 | `Layouts\Custom` (**v0.3**) | Stores, validates, adds, replaces and deletes owner-made sheet sizes (option `perflabels_custom_layouts`, ids `custom-<n>`, at most 20); `Layouts\Table` merges them after the built-ins | 4 |
 | 18 | `Admin\LayoutEditor` (**v0.3**) | The "Custom sheet sizes" section on the Print labels screen and the `perflabels_layout_save` and `perflabels_layout_delete` actions (manage_woocommerce) | 17 |
+| 19 | `Admin\Logo` (**v0.3**) | The "Image on the labels" control on the Print labels screen, `Logo::id()`, and the `perflabels_logo` action (manage_woocommerce); one attachment ID per layout from the media library | 17 |
 
 `Barcode\Svg` (3) also draws components 15 and 16; `Layouts\Table` (4) gains the new roll rows (F9). No other component changes.
 
@@ -225,6 +226,7 @@ Terms are as above. The Must never rules apply unchanged: a barcode a type canno
 | Setting / stored data | Where stored | Default | Removed on uninstall? |
 | --- | --- | --- | --- |
 | Last layout, show price, barcode type, barcode source | user meta `perflabels_prefs` | A4 default layout, price off, Code 128, SKU | Yes |
+| Image per layout | option `perflabels_logos` (layout id → attachment ID) | none | Yes, unless kept |
 | Offsets per layout | option `perflabels_offsets` (layout id → x, y in mm) | 0, 0 | Yes |
 | Add the check digit | within `perflabels_prefs` | off | Yes |
 | Use capitals for Code 39 | within `perflabels_prefs` | off | Yes |
@@ -235,7 +237,7 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 
 **Sheet-size table.** The code holds one table; the first version has: A4 3×8 (63.5×34.3 mm), A4 2×7 (99.1×38.1 mm), A4 4×11 (48.5×25.4 mm), US Letter 3×10 (66.7×25.4 mm), US Letter 2×5 (101.6×50.8 mm), and one roll of 50×25 mm. **These are starting values to verify against the makers' published templates before release** (§15 item 3); a test asserts that each row's cells fit the page.
 
-**Hooks and REST:** no REST route. Screens post to `admin-post.php` with a nonce; custom sheet sizes use the actions `perflabels_layout_save` and `perflabels_layout_delete`. Filters: `perflabels_layouts` (add or change rows; the table is validated), `perflabels_label_data` (the data of one label), `perflabels_barcode_source` (which value is encoded), `perflabels_max_labels` (the cap, never above 2000).
+**Hooks and REST:** no REST route. Screens post to `admin-post.php` with a nonce; custom sheet sizes use the actions `perflabels_layout_save` and `perflabels_layout_delete`; the image per layout uses `perflabels_logo`. Filters: `perflabels_layouts` (add or change rows; the table is validated), `perflabels_label_data` (the data of one label), `perflabels_barcode_source` (which value is encoded), `perflabels_max_labels` (the cap, never above 2000).
 
 **Admin UI:** one submenu "Print labels" under WooCommerce, and the bulk action. The print page opens in a new tab and has a toolbar (hidden in print) with Print and Back. Empty state: F6.
 
@@ -311,7 +313,7 @@ Edge cases to test: a SKU of 1 character and of 80 characters; a SKU with spaces
 - **Install:** a requirement check that shows a notice on the Plugins screen and does nothing else when WooCommerce is missing or older than the header's `WC requires at least` (11.2). Nothing is created.
 - **Upgrade:** option and meta keys never change name; a later version adds, never renames.
 - **Deactivate:** nothing to clean; data is kept.
-- **Uninstall:** removes `perflabels_offsets`, `perflabels_custom_layouts`, `perflabels_keep_data` and the user meta `perflabels_prefs`, unless "Keep print settings when the plugin is deleted" is ticked. Multisite: each site follows its own box; the user meta (network-wide) is kept if any site's box is ticked. Products are never touched.
+- **Uninstall:** removes `perflabels_offsets`, `perflabels_custom_layouts`, `perflabels_logos` (never the attachments), `perflabels_keep_data` and the user meta `perflabels_prefs`, unless "Keep print settings when the plugin is deleted" is ticked. Multisite: each site follows its own box; the user meta (network-wide) is kept if any site's box is ticked. Products are never touched.
 
 ## 15. Open questions
 

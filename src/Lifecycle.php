@@ -54,6 +54,7 @@ final class Lifecycle {
 		}
 		delete_option( Settings::OFFSETS_OPTION );
 		delete_option( Layouts\Custom::OPTION );
+		delete_option( Admin\Logo::OPTION );
 		delete_option( Settings::KEEP_OPTION );
 		return false;
 	}

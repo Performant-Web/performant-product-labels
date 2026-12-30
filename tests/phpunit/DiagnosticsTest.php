@@ -60,6 +60,32 @@ class DiagnosticsTest extends WP_UnitTestCase {
 		$this->assertSame( '2000', Diagnostics::facts()['Label cap'] );
 	}
 
+	public function test_layouts_with_an_image_counts_only_existing_images() {
+		$image = self::factory()->attachment->create(
+			array(
+				'post_mime_type' => 'image/png',
+				'file'           => 'logo.png',
+			)
+		);
+		$gone  = self::factory()->attachment->create(
+			array(
+				'post_mime_type' => 'image/png',
+				'file'           => 'logo.png',
+			)
+		);
+		update_option(
+			'perflabels_logos',
+			array(
+				'a4-3x8' => $image,
+				'a4-2x7' => $gone,
+			),
+			false
+		);
+		$this->assertSame( '2', Diagnostics::facts()['Layouts with an image'] );
+		wp_delete_attachment( $gone, true );
+		$this->assertSame( '1', Diagnostics::facts()['Layouts with an image'] );
+	}
+
 	public function test_offsets_show_per_layout() {
 		$stored = array(
 			'a4-3x8' => array(

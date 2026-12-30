@@ -74,8 +74,9 @@ final class Diagnostics {
 			$offset                   = Settings::offset( $id );
 			$facts[ 'Offset ' . $id ] = sprintf( '%.1F, %.1F mm', $offset['x'], $offset['y'] );
 		}
-		$facts['Active plugins'] = self::plugins();
-		$facts['Theme']          = self::theme();
+		$facts['Layouts with an image'] = (string) Logo::count();
+		$facts['Active plugins']        = self::plugins();
+		$facts['Theme']                 = self::theme();
 		return $facts;
 	}
 
