@@ -71,6 +71,7 @@ class CapabilityTest extends WP_UnitTestCase {
 		$this->assertSame( 403, $this->die_status( $this->request() ) );
 		$this->assertSame( 403, $this->die_status( $this->request( array( 'type' => 'code39' ) ) ) );
 		$this->assertSame( 403, $this->die_status( $this->request( array( 'type' => 'upca' ) ) ) );
+		$this->assertSame( 403, $this->die_status( $this->request( array( 'type' => 'gs1128' ) ) ) );
 		wp_set_current_user( 0 );
 		$this->assertSame( 403, $this->die_status( $this->request() ) );
 	}

@@ -16,7 +16,7 @@ Print product and shelf labels with name, SKU, price and a barcode on common lab
 
 Barcode labels for WooCommerce products, printed from your browser on the sheets and rolls you already own. It is a WooCommerce barcode generator and product label printing tool that runs on your own site.
 
-Pick products from the list or search for them, choose how many labels each product gets (a count per product, or one per unit in stock), then pick a sheet size. Each label shows the product name, its SKU, an optional price, and a barcode. The default is a SKU barcode in Code 128; you can choose EAN-13, UPC-A or Code 39, and build the barcode from the SKU or from the product's GTIN. Press Print and the labels open in a print-ready page.
+Pick products from the list or search for them, choose how many labels each product gets (a count per product, or one per unit in stock), then pick a sheet size. Each label shows the product name, its SKU, an optional price, and a barcode. The default is a SKU barcode in Code 128; you can choose EAN-13, UPC-A, Code 39 or GS1-128, and build the barcode from the SKU or from the product's GTIN. Press Print and the labels open in a print-ready page.
 
 Sheet sizes included:
 
@@ -53,7 +53,7 @@ Labels rarely print exactly where the outlines are on your sheet. Set a one-time
 
 = Which barcodes does it make? =
 
-Four types: Code 128, EAN-13, UPC-A and Code 39. Code 128 and Code 39 take any SKU or GTIN whose characters they can hold; Code 39 prints lowercase letters only if you tick "Use capitals for Code 39", which turns them into capitals. EAN-13 needs a 13-digit number, or 12 digits with "Add the check digit (EAN-13 and UPC-A)" ticked, which completes the check digit for you. UPC-A needs 12 digits (or 11 with that box ticked), or 13 digits that start with 0. A label whose number does not fit its barcode type prints no bars and says why. QR codes are not included.
+Five types: Code 128, EAN-13, UPC-A, Code 39 and GS1-128. Code 128 and Code 39 take any SKU or GTIN whose characters they can hold; Code 39 prints lowercase letters only if you tick "Use capitals for Code 39", which turns them into capitals. EAN-13 needs a 13-digit number, or 12 digits with "Add the check digit (EAN-13 and UPC-A)" ticked, which completes the check digit for you. UPC-A needs 12 digits (or 11 with that box ticked), or 13 digits that start with 0. A label whose number does not fit its barcode type prints no bars and says why. GS1-128 prints a GTIN (8, 12, 13 or 14 digits with a correct check digit) with application identifier (01), and shows "(01) …" under the bars; any other value prints no bars and says "Barcode not possible: not a valid GTIN for GS1-128". QR codes are not included.
 
 = Where does the GTIN come from? =
 
@@ -87,6 +87,7 @@ Open the Print labels screen, expand "Copy diagnostics", and paste that block in
 * Added an "Image on the labels" choice per sheet size on the Print labels screen (the image is printed in a later release).
 * Added two roll sizes: 40 × 30 mm and 100 × 50 mm.
 * Added UPC-A as a barcode type; "Add the check digit" now also completes 11-digit UPC-A numbers.
+* Added GS1-128 (application identifier 01, GTIN only) as a barcode type, with its (01) text line.
 * Added Code 39 as a barcode type, with an optional box to print lowercase SKUs in capitals.
 * Right-to-left and emoji product names take their own text direction on the print page and are cut with an ellipsis inside their label; the sheet grid stays physical in right-to-left sites.
 * Added the WooCommerce → Print labels screen: search, pick, count, options and Print.

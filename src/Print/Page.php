@@ -134,7 +134,7 @@ final class Page {
 	private static function options( array $request ): ?array {
 		$type   = $request['type'] ?? 'code128';
 		$source = $request['source'] ?? 'sku';
-		if ( ! in_array( $type, array( 'code128', 'ean13', 'upca', 'code39' ), true ) || ! in_array( $source, array( 'sku', 'gtin' ), true ) ) {
+		if ( ! in_array( $type, array( 'code128', 'ean13', 'upca', 'code39', 'gs1128' ), true ) || ! in_array( $source, array( 'sku', 'gtin' ), true ) ) {
 			return null;
 		}
 		return array(
@@ -207,7 +207,7 @@ final class Page {
 		}
 		if ( '' !== $label['svg'] ) {
 			$html .= '<div class="perflabels-bars">' . $label['svg'] . '</div>'
-				. '<div class="perflabels-sku" dir="auto">' . esc_html( $label['sku'] ) . '</div>';
+				. '<div class="perflabels-sku" dir="auto">' . esc_html( '' !== ( $label['hri'] ?? '' ) ? $label['hri'] : $label['sku'] ) . '</div>';
 		} else {
 			$html .= '<div class="perflabels-sku" dir="auto">' . esc_html( '' !== $label['message'] ? $label['message'] : $label['sku'] ) . '</div>';
 		}

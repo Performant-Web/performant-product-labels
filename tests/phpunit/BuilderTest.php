@@ -153,6 +153,32 @@ class BuilderTest extends WP_UnitTestCase {
 		$this->assertSame( 'no SKU', $this->one( '', $c39 )['message'] );
 	}
 
+	public function test_gs1128() {
+		$opts = array(
+			'type'   => 'gs1128',
+			'source' => 'gtin',
+		);
+		$this->assertSame( 'no GTIN', $this->one( 'S1', $opts )['message'] );
+		add_filter( 'perflabels_barcode_source', static fn() => '9506000134352' );
+		$ok = $this->one( 'S2', $opts );
+		$this->assertSame( Svg::render( \Performant\ProductLabels\Barcode\Gs1128::encode( '9506000134352' ), 10, 10 ), $ok['svg'] );
+		$this->assertSame( '(01) 09506000134352', $ok['hri'] );
+		add_filter( 'perflabels_label_data', static fn( $label ) => array_merge( $label, array( 'hri' => 'x' ) ) );
+		$this->assertSame( '(01) 09506000134352', $this->one( 'S3', $opts )['hri'] );
+		remove_all_filters( 'perflabels_label_data' );
+		remove_all_filters( 'perflabels_barcode_source' );
+		$msg = 'Barcode not possible: not a valid GTIN for GS1-128';
+		add_filter( 'perflabels_barcode_source', static fn() => '9506000134353' );
+		$bad = $this->one( 'S4', $opts );
+		$this->assertSame( '', $bad['svg'] );
+		$this->assertSame( $msg, $bad['message'] );
+		remove_all_filters( 'perflabels_barcode_source' );
+		$sku = $this->one( 'ABC-123', array( 'type' => 'gs1128' ) );
+		$this->assertSame( '', $sku['svg'] );
+		$this->assertSame( $msg, $sku['message'] );
+		$this->assertSame( '', $this->one( 'ABC-124' )['hri'] );
+	}
+
 	public function test_ean13() {
 		$gtin = array(
 			'type'   => 'ean13',

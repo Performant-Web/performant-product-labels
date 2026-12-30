@@ -96,6 +96,11 @@ class SettingsTest extends WP_UnitTestCase {
 		$this->assertArrayNotHasKey( 'per_stock', get_user_meta( $this->user, 'perflabels_prefs', true ) );
 	}
 
+	public function test_gs1128_survives(): void {
+		Settings::save_prefs( $this->user, array( 'type' => 'gs1128' ) );
+		$this->assertSame( 'gs1128', Settings::prefs( $this->user )['type'] );
+	}
+
 	public function test_code39_and_its_capitals_box_survive_and_unknown_types_fall_back(): void {
 		Settings::save_prefs(
 			$this->user,

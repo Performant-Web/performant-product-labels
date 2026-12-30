@@ -148,6 +148,7 @@ final class Privacy {
 			'ean13'  => 'EAN-13',
 			'upca'   => 'UPC-A',
 			'code39' => 'Code 39',
+			'gs1128' => 'GS1-128',
 		);
 		return $labels[ $type ] ?? 'Code 128';
 	}
