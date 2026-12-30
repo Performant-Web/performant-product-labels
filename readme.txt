@@ -59,6 +59,10 @@ Four types: Code 128, EAN-13, UPC-A and Code 39. Code 128 and Code 39 take any S
 
 From WooCommerce's own GTIN field on each product. Choose "GTIN" under "Barcode source" to print it instead of the SKU. The plugin reads the field and does not change it.
 
+= Can I add my own sheet size? =
+
+Yes. On WooCommerce → Print labels, open "Custom sheet sizes" near the bottom of the screen (shop managers and administrators see it). Enter the page size, grid, label size, margins and gaps in millimetres, then press "Add sheet size"; it appears in the Layout list. You can keep up to 20 custom sizes, and edit or delete them from the same section. The calibration page and printer offset work for them like for any other layout.
+
 = What is stored? =
 
 Each user's last choices (layout, options and the Print labels screen settings) in that user's profile, and the printer offsets for each layout. Nothing is stored on products.
@@ -74,6 +78,7 @@ Open the Print labels screen, expand "Copy diagnostics", and paste that block in
 == Changelog ==
 
 = 0.1.0 =
+* Added a "Custom sheet sizes" section on the Print labels screen to add, edit and delete your own sheet sizes.
 * Added two roll sizes: 40 × 30 mm and 100 × 50 mm.
 * Added UPC-A as a barcode type; "Add the check digit" now also completes 11-digit UPC-A numbers.
 * Added Code 39 as a barcode type, with an optional box to print lowercase SKUs in capitals.

@@ -54,6 +54,7 @@ final class Plugin {
 			Admin\Picker::register();
 			Admin\BulkAction::register();
 			Admin\Settings::register();
+			Admin\LayoutEditor::register();
 			Admin\Diagnostics::register();
 		}
 

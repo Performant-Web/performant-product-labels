@@ -213,4 +213,33 @@ class PickerTest extends WP_UnitTestCase {
 
 		$this->assertLessThanOrEqual( 15, $wpdb->num_queries - $before );
 	}
+
+	public function test_two_custom_rows_add_at_most_one_query() {
+		$count = function (): int {
+			global $wpdb;
+			wp_cache_flush();
+			$before = $wpdb->num_queries;
+			$this->screen();
+			return $wpdb->num_queries - $before;
+		};
+		$none  = $count();
+		foreach ( array( 'One', 'Two' ) as $name ) {
+			\Performant\ProductLabels\Layouts\Custom::save(
+				array(
+					'label'       => $name,
+					'page_w'      => '70',
+					'page_h'      => '40',
+					'cols'        => '1',
+					'rows'        => '1',
+					'cell_w'      => '70',
+					'cell_h'      => '40',
+					'margin_top'  => '0',
+					'margin_left' => '0',
+					'gap_x'       => '0',
+					'gap_y'       => '0',
+				)
+			);
+		}
+		$this->assertLessThanOrEqual( $none + 1, $count() );
+	}
 }
