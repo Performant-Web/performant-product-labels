@@ -216,6 +216,7 @@ Terms are as above. The Must never rules apply unchanged: a barcode a type canno
 | 15 | `Barcode\Code39` (**v0.2**) | Encodes a string to a list of bar widths with start and stop characters; returns an error for unsupported characters (F7) | none |
 | 16 | `Barcode\Upca` (**v0.2**) | Validates 12 digits and the check digit, or accepts a 13-digit number that starts with 0; hands the 13 digits to `Barcode\Ean13` (F8) | 2 |
 | 17 | `Layouts\Custom` (**v0.3**) | Stores, validates, adds, replaces and deletes owner-made sheet sizes (option `perflabels_custom_layouts`, ids `custom-<n>`, at most 20); `Layouts\Table` merges them after the built-ins | 4 |
+| 18 | `Admin\LayoutEditor` (**v0.3**) | The "Custom sheet sizes" section on the Print labels screen and the `perflabels_layout_save` and `perflabels_layout_delete` actions (manage_woocommerce) | 17 |
 
 `Barcode\Svg` (3) also draws components 15 and 16; `Layouts\Table` (4) gains the new roll rows (F9). No other component changes.
 
@@ -234,7 +235,7 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 
 **Sheet-size table.** The code holds one table; the first version has: A4 3×8 (63.5×34.3 mm), A4 2×7 (99.1×38.1 mm), A4 4×11 (48.5×25.4 mm), US Letter 3×10 (66.7×25.4 mm), US Letter 2×5 (101.6×50.8 mm), and one roll of 50×25 mm. **These are starting values to verify against the makers' published templates before release** (§15 item 3); a test asserts that each row's cells fit the page.
 
-**Hooks and REST:** no REST route. Screens post to `admin-post.php` with a nonce. Filters: `perflabels_layouts` (add or change rows; the table is validated), `perflabels_label_data` (the data of one label), `perflabels_barcode_source` (which value is encoded), `perflabels_max_labels` (the cap, never above 2000).
+**Hooks and REST:** no REST route. Screens post to `admin-post.php` with a nonce; custom sheet sizes use the actions `perflabels_layout_save` and `perflabels_layout_delete`. Filters: `perflabels_layouts` (add or change rows; the table is validated), `perflabels_label_data` (the data of one label), `perflabels_barcode_source` (which value is encoded), `perflabels_max_labels` (the cap, never above 2000).
 
 **Admin UI:** one submenu "Print labels" under WooCommerce, and the bulk action. The print page opens in a new tab and has a toolbar (hidden in print) with Print and Back. Empty state: F6.
 
@@ -246,7 +247,7 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 | `src/Layouts/Table` | F2, F4, F5 | administrator, shop_manager |
 | `src/Labels/Source`, `Builder` | F1, F3, F4, F6 | administrator, shop_manager |
 | `src/Print/Page`, `Calibration` | F4, F5 | administrator, shop_manager |
-| `src/Admin/Picker`, `BulkAction`, `Settings` | F1, F2, F5, F6 | administrator, shop_manager |
+| `src/Admin/Picker`, `BulkAction`, `Settings`, `LayoutEditor` | F1, F2, F5, F6 | administrator, shop_manager |
 | `src/Lifecycle` | §14 | administrator |
 | `src/Privacy` | §13 | administrator |
 | `src/Barcode/Code39` (**v0.2**) | F7 | administrator, shop_manager |

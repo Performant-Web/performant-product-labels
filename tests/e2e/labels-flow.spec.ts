@@ -209,3 +209,49 @@ test( 'print Code 39, UPC-A and a new roll size', async ( { admin, page, request
 		expect( left ).toEqual( [] );
 	}
 } );
+
+// v0.3 (SPEC §12): add a 70 × 40 mm custom sheet size, print with it, delete it.
+test( 'add a custom sheet size, print with it and delete it', async ( { admin, page, requestUtils }, testInfo ) => {
+	const sku = skuFor( testInfo, 'CUSTOM' );
+	await removeProductsWithSku( requestUtils, sku );
+	let id = 0;
+
+	try {
+		const product = await requestUtils.rest( {
+			method: 'POST',
+			path: '/wc/v3/products',
+			data: { name: 'Custom size product', type: 'simple', regular_price: '2.00', sku },
+		} );
+		id = ( product as { id: number } ).id;
+
+		await admin.visitAdminPage( 'admin.php', `page=perflabels&ids=${ id }` );
+		await page.getByText( 'Custom sheet sizes', { exact: true } ).click();
+		const fill = async ( label: string, value: string ) => page.getByLabel( label, { exact: true } ).fill( value );
+		await fill( 'Name', 'E2E tag 70x40' );
+		for ( const [ label, value ] of [
+			[ 'Page width mm', '70' ], [ 'Page height mm', '40' ], [ 'Columns', '1' ], [ 'Rows', '1' ],
+			[ 'Label width mm', '70' ], [ 'Label height mm', '40' ], [ 'Top margin mm', '0' ], [ 'Left margin mm', '0' ],
+			[ 'Horizontal gap mm', '0' ], [ 'Vertical gap mm', '0' ],
+		] ) {
+			await fill( label, value );
+		}
+		await page.getByRole( 'button', { name: 'Add sheet size' } ).click();
+		await expect( page.getByText( 'Sheet size saved. It is in the Layout list.' ) ).toBeVisible();
+
+		await page.goto( `/wp-admin/admin.php?page=perflabels&ids=${ id }` );
+		const value = await page.locator( 'select[name="layout"] option', { hasText: 'E2E tag 70x40' } ).getAttribute( 'value' );
+		await page.locator( 'select[name="layout"]' ).selectOption( value as string );
+		const tab = await openPrintPage( page );
+		const css = ( await tab.locator( 'style' ).allTextContents() ).join( '\n' );
+		expect( css ).toContain( '@page' );
+		expect( css ).toMatch( /size:\s*70\.00mm\s+40\.00mm/ );
+		await tab.close();
+
+		await page.getByText( 'Custom sheet sizes', { exact: true } ).click();
+		await page.getByRole( 'button', { name: 'Delete' } ).click();
+		await expect( page.getByText( 'Sheet size deleted.' ) ).toBeVisible();
+		await expect( page.locator( 'select[name="layout"] option', { hasText: 'E2E tag 70x40' } ) ).toHaveCount( 0 );
+	} finally {
+		await removeProductsWithSku( requestUtils, sku );
+	}
+} );

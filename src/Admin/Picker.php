@@ -73,6 +73,7 @@ final class Picker {
 		} else {
 			echo '<p>' . esc_html__( 'Pick products to print labels', 'performant-product-labels' ) . '</p>';
 		}
+		LayoutEditor::render();
 		Diagnostics::render();
 		echo '</div>';
 	}
@@ -95,6 +96,9 @@ final class Picker {
 	 */
 	private static function notice( array $query ): void {
 		$notice = $query['perflabels_notice'] ?? '';
+		if ( is_string( $notice ) ) {
+			LayoutEditor::notice( $notice );
+		}
 		if ( 'saved' === $notice ) {
 			echo '<div class="notice notice-success"><p>' . esc_html__( 'Offsets saved.', 'performant-product-labels' ) . '</p></div>';
 		} elseif ( 'clamped' === $notice ) {
