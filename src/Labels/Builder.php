@@ -10,6 +10,7 @@ namespace Performant\ProductLabels\Labels;
 use Performant\ProductLabels\Barcode\Code128;
 use Performant\ProductLabels\Barcode\Code39;
 use Performant\ProductLabels\Barcode\Ean13;
+use Performant\ProductLabels\Barcode\Gs1128;
 use Performant\ProductLabels\Barcode\Svg;
 use Performant\ProductLabels\Barcode\Upca;
 use Performant\ProductLabels\Layouts\Table;
@@ -99,6 +100,7 @@ final class Builder {
 			'price'   => empty( $options['price'] ) ? '' : (string) $row['price'],
 			'svg'     => $barcode['svg'],
 			'message' => $barcode['message'],
+			'hri'     => $barcode['hri'] ?? '',
 		);
 	}
 
@@ -117,6 +119,7 @@ final class Builder {
 		}
 		$result        = array_merge( $label, array_map( 'strval', array_filter( $result, 'is_scalar' ) ) );
 		$result['svg'] = $label['svg'];
+		$result['hri'] = $label['hri'];
 		return $result;
 	}
 
@@ -125,7 +128,7 @@ final class Builder {
 	 *
 	 * @param array<string,mixed> $row     A Source row.
 	 * @param array<string,mixed> $options Print options.
-	 * @return array{svg:string,message:string}
+	 * @return array{svg:string,message:string,hri?:string}
 	 */
 	private static function barcode( array $row, array $options ): array {
 		$is_sku = 'gtin' !== ( $options['source'] ?? 'sku' );
@@ -137,6 +140,10 @@ final class Builder {
 				'svg'     => '',
 				'message' => $is_sku ? __( 'no SKU', 'performant-product-labels' ) : __( 'no GTIN', 'performant-product-labels' ),
 			);
+		}
+
+		if ( 'gs1128' === ( $options['type'] ?? '' ) ) {
+			return self::gs1128( $value );
 		}
 
 		if ( 'code39' === ( $options['type'] ?? '' ) ) {
@@ -194,6 +201,28 @@ final class Builder {
 			'message' => 'not_upca' === Upca::problem( $value )
 				? __( 'Barcode not possible: not a UPC-A number', 'performant-product-labels' )
 				: __( 'Barcode not possible: not a valid UPC-A number', 'performant-product-labels' ),
+		);
+	}
+
+	/**
+	 * A GS1-128 barcode with its (01) text, or the reason there is none.
+	 *
+	 * @param string $value The SKU or GTIN.
+	 * @return array{svg:string,message:string,hri:string}
+	 */
+	private static function gs1128( string $value ): array {
+		$widths = Gs1128::encode( $value );
+		if ( null === $widths ) {
+			return array(
+				'svg'     => '',
+				'message' => __( 'Barcode not possible: not a valid GTIN for GS1-128', 'performant-product-labels' ),
+				'hri'     => '',
+			);
+		}
+		return array(
+			'svg'     => Svg::render( $widths, Gs1128::QUIET_ZONE, Gs1128::QUIET_ZONE ),
+			'message' => '',
+			'hri'     => Gs1128::text( $value ),
 		);
 	}
 }

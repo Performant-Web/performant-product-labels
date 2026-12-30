@@ -93,6 +93,7 @@ class NoWriteTest extends WP_UnitTestCase {
 		);
 		$out     = Builder::build( $picks, $options, Table::get( 'a4-3x8' ) );
 		Builder::build( $picks, array_merge( $options, array( 'type' => 'upca' ) ), Table::get( 'a4-3x8' ) );
+		Builder::build( $picks, array_merge( $options, array( 'type' => 'gs1128' ) ), Table::get( 'a4-3x8' ) );
 
 		$this->assertSame( 50, $out['printed'] );
 		$this->assertSame( $before, $this->snapshot() );

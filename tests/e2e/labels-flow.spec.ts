@@ -184,6 +184,14 @@ test( 'print Code 39, UPC-A and a new roll size', async ( { admin, page, request
 		const css = ( await upcTab.locator( 'style' ).allTextContents() ).join( '\n' );
 		expect( css ).toMatch( /@page\s*\{\s*size:\s*100(\.0+)?mm\s+50(\.0+)?mm/ );
 		await upcTab.close();
+
+		// Step 4: GS1-128 from the UPC product's SKU (a GTIN-12): bars and the (01) line.
+		await page.getByRole( 'radio', { name: 'GS1-128', exact: true } ).check();
+		const gs1Tab = await openPrintPage( page );
+		const gs1Cell = gs1Tab.locator( '.perflabels-cell' ).filter( { hasText: 'UPC product' } );
+		await expect( gs1Cell.locator( 'svg' ) ).toHaveCount( 1 );
+		await expect( gs1Cell ).toContainText( '(01) 00036000291452' );
+		await gs1Tab.close();
 	} finally {
 		// Each print saves the user's preferences, so the defaults go back before the next test opens the picker.
 		if ( page.url().includes( 'page=perflabels' ) ) {

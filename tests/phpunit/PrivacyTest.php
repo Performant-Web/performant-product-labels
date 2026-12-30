@@ -84,6 +84,18 @@ class PrivacyTest extends WP_UnitTestCase {
 		);
 	}
 
+	public function test_the_export_names_gs1128(): void {
+		$user = self::factory()->user->create( array( 'user_email' => 'gs1@example.com' ) );
+		Settings::save_prefs( $user, array( 'type' => 'gs1128' ) );
+		$this->assertContains(
+			array(
+				'name'  => 'Barcode type',
+				'value' => 'GS1-128',
+			),
+			Privacy::export( 'gs1@example.com' )['data'][0]['data']
+		);
+	}
+
 	public function test_the_export_names_code39_and_its_capitals_box(): void {
 		$user = self::factory()->user->create( array( 'user_email' => 'c39@example.com' ) );
 		Settings::save_prefs(

@@ -235,6 +235,7 @@ final class Picker {
 			'ean13'   => 'EAN-13',
 			'upca'    => 'UPC-A',
 			'code39'  => 'Code 39',
+			'gs1128'  => 'GS1-128',
 		) as $value => $text ) {
 			echo '<label><input type="radio" name="type" value="' . esc_attr( $value ) . '"' . checked( $prefs['type'], $value, false ) . '> ' . esc_html( $text ) . '</label> ';
 		}

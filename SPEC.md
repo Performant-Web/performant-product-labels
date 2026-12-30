@@ -153,7 +153,7 @@ Terms. A **label** is one printed cell. A **sheet size** is a row of the table i
    - [ ] Given the list in §9, then each layout shows its page size, grid and cell size, and "roll" shows one label per page.
    - [ ] Given a layout, when previewed, then the preview grid matches the table row exactly (columns, rows, cell size in millimetres).
    - [ ] Given a user chose a layout earlier, then it is preselected next time.
-3. **F3: Label content and barcode.** Options: show price (off by default), barcode type Code 128 or EAN-13 (and UPC-A and Code 39, F7 and F8), barcode source.
+3. **F3: Label content and barcode.** Options: show price (off by default), barcode type Code 128 or EAN-13 (and UPC-A and Code 39, F7 and F8, and GS1-128 (v0.3)), barcode source.
    - [ ] Given SKU `ABC-123`, then the label has the name, the SKU as text, and a Code 128 SVG whose bars equal the known pattern in the test table.
    - [ ] Given a SKU with a character Code 128 cannot hold (for example `É` or an empty SKU), then no bars are drawn and the label says "Barcode not possible: SKU has characters Code 128 cannot hold" (or "no SKU").
    - [ ] Given EAN-13 and a 13-digit GTIN with a correct check digit, then the SVG matches the known pattern; with a wrong check digit or not 13 digits, then no bars and a message on the label. A 12-digit number gets the check digit computed only if the owner ticks "Add the check digit" (default off).

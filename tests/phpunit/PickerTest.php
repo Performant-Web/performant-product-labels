@@ -144,6 +144,13 @@ class PickerTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Use capitals for Code 39', $html );
 	}
 
+	public function test_gs1128_is_offered_and_preselected() {
+		$id = $this->simple( 'G1', 'PK-G1' );
+		$this->assertMatchesRegularExpression( '/value="gs1128"[^>]*> GS1-128/', $this->screen( array( 'ids' => (string) $id ) ) );
+		Settings::save_prefs( get_current_user_id(), array( 'type' => 'gs1128' ) );
+		$this->assertMatchesRegularExpression( '/value="gs1128" checked/', $this->screen( array( 'ids' => (string) $id ) ) );
+	}
+
 	public function test_preferences_are_preselected_and_layouts_described() {
 		$id = $this->simple( 'Pref', 'PK-PREF' );
 		Settings::save_prefs(

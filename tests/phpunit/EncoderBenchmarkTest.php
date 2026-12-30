@@ -13,6 +13,7 @@ namespace Performant\ProductLabels\Tests;
 use Performant\ProductLabels\Barcode\Code128;
 use Performant\ProductLabels\Barcode\Code39;
 use Performant\ProductLabels\Barcode\Ean13;
+use Performant\ProductLabels\Barcode\Gs1128;
 use Performant\ProductLabels\Barcode\Svg;
 use Performant\ProductLabels\Barcode\Upca;
 use PHPUnit\Framework\TestCase;
@@ -149,6 +150,31 @@ class EncoderBenchmarkTest extends TestCase {
 			self::BUDGET_MS,
 			$elapsed_ms,
 			sprintf( 'Code 39 encoder took %.2f ms for 500 barcodes; budget is %d ms.', $elapsed_ms, self::BUDGET_MS )
+		);
+	}
+
+	/**
+	 * 500 GS1-128 barcodes encode and render within the budget.
+	 */
+	public function test_five_hundred_gs1128_encode_and_render_under_the_budget() {
+		$start = hrtime( true );
+		$bytes = 0;
+		for ( $i = 0; $i < 500; $i++ ) {
+			$body = str_pad( (string) $i, 12, '0', STR_PAD_LEFT );
+			$sum  = 0;
+			for ( $j = 0; $j < 12; $j++ ) {
+				$sum += (int) $body[ $j ] * ( 0 === $j % 2 ? 1 : 3 );
+			}
+			$gtin   = $body . ( ( 10 - $sum % 10 ) % 10 );
+			$bytes += strlen( Svg::render( Gs1128::encode( $gtin ), Gs1128::QUIET_ZONE, Gs1128::QUIET_ZONE ) );
+		}
+		$elapsed_ms = ( hrtime( true ) - $start ) / 1e6;
+
+		$this->assertGreaterThan( 0, $bytes );
+		$this->assertLessThan(
+			self::BUDGET_MS,
+			$elapsed_ms,
+			sprintf( 'GS1-128 encoder took %.2f ms for 500 barcodes; budget is %d ms.', $elapsed_ms, self::BUDGET_MS )
 		);
 	}
 }
