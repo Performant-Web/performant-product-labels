@@ -60,7 +60,7 @@ Read on 2026-12-25 from the WordPress.org plugin API and plugin pages; no plugin
 | Code 128 | v0.1 | F3 |
 | EAN | v0.1 (EAN-13) | F3 |
 | UPC, Code 39, GS1 | later (UPC-A is EAN-13 with a leading zero: recorded in §15) | §7 |
-| QR, DataMatrix | later (needs a library) | §7 |
+| QR, DataMatrix | Pro candidate (§7); never a library in free | §7 |
 | A4 and Letter sheets | v0.1: a few common sheet sizes | F2 |
 | Thermal roll sizes | v0.1: one roll size; others later | F2 |
 | Print from the product list | v0.1: a bulk action | F1 |
@@ -71,8 +71,8 @@ Read on 2026-12-25 from the WordPress.org plugin API and plugin pages; no plugin
 | --- | --- | --- |
 | UPC | **v0.2**: UPC-A, drawn by our own encoder | F8 |
 | Code 39 | **v0.2**: own encoder | F7 |
-| GS1 | not written: the SPEC does not say which GS1 symbol is meant | §15 item 8 |
-| QR, DataMatrix | not in v0.2: needs a library or a large encoder (a decision for Mike) | §7 |
+| GS1 | v0.3: GS1-128 with application identifier (01) GTIN only (§7) | §7, §15 item 8 |
+| QR, DataMatrix | not in free for now: a Pro candidate, from our own encoder (§7) | §7 |
 | Thermal roll sizes | **v0.2**: more rows in the sheet-size table | F9 |
 
 ## 5. Search keywords
@@ -114,12 +114,12 @@ What v0.1 does, all of it free.
 | Developer filters (§9) | yes |
 
 **Not doing (v1), and why:**
-- **QR and DataMatrix:** later; they need a library or a large encoder, and adding a dependency is a separate decision.
-- **Custom layouts (a layout editor), logo and image labels, fonts:** later.
+- **QR and DataMatrix:** not in free for now; a **Pro candidate**. They need a large encoder, and §6 Must never 4 rules out a library. If built, it is our own encoder with a known-code test table (like `Code128Test`), in the Pro repo.
+- **Fonts:** not doing. The print page uses the system font stack; a bundled font adds weight and a CDN font breaks §6 Must never 3. A font-size choice (small, normal, large) may come later as a free setting.
 - **Writing a GTIN or barcode number to products:** not this plugin's job; v0.1 reads what WooCommerce holds.
 - **Direct printing to a thermal printer, PDF files:** the browser's print dialog does it.
 - **Shipping labels and order labels:** another job.
-- **GS1:** later. (UPC-A and Code 39 were "later" when v0.1 was written; they are the v0.2 rows below.)
+- **GS1 beyond GS1-128 with (01) GTIN:** not doing. (GS1-128 with (01) is v0.3 below; UPC-A and Code 39 were "later" when v0.1 was written; they are the v0.2 rows below.)
 
 **v0.2 (the second version, all of it free).** Written from the "later" lines above. Nothing in v0.2 sends data off the site, adds a dependency or stores new personal data. The first release, 0.1.0, ships the v0.2 rows too, so the readme's changelog lists them under 0.1.0.
 
@@ -129,7 +129,15 @@ What v0.1 does, all of it free.
 | **v0.2:** UPC-A as a barcode type, from our own code (EAN-13 with a leading zero) | yes (F8) |
 | **v0.2:** More roll sizes in the sheet-size table | yes (F9) |
 
-**Later still, not written into this SPEC** (each needs a decision from Mike; see the pull request that added v0.2): QR and DataMatrix; a layout editor; logo and image labels; fonts; GS1 (not defined here, §15 item 8).
+**v0.3 (decided, not built).** Mike accepted the recommendations on #93 (2026-12-30). Build issues are filed after this change merges; they are `priority:3` banked work. Nothing in v0.3 sends data off the site or adds a dependency.
+
+| Capability | In v0.3 |
+| --- | --- |
+| **Layout editor (custom sheet sizes).** Stored in a new option, validated like `perflabels_layouts` (§9 already lets a developer add rows by filter). Removed on uninstall unless "Keep print settings" is ticked (§14). | later free version, after 0.1.0 ships |
+| **Logo and image labels.** After the layout editor. An attachment ID stored per layout; the image is read from the site's own media library, never a URL from outside (§6 Must never 3). Uninstall removes the stored IDs like the layouts. | later free version |
+| **GS1-128**, application identifier (01) GTIN only, built on `Barcode\Code128` (set C and FNC1), with a known-code test table | later free version |
+
+**Pro candidates (not built here):** QR and DataMatrix (own encoder, see "Not doing"). Pro code lives in the private Pro repo; the free plugin gains a hook if Pro needs one.
 
 ## 8. User flows and acceptance criteria
 
@@ -314,7 +322,7 @@ Edge cases to test: a SKU of 1 character and of 80 characters; a SKU with spaces
 
 6. **v0.2:** The exact roll sizes to add in F9. Starting values 40×30 mm and 100×50 mm, one label per page, to be checked against the makers' published sizes like §15 item 3. The developer verifies and records them.
 7. **v0.2:** The Code 39 character table and whether a check character is wanted (none is specified here). The developer cites the edition in the test file.
-8. **v0.2:** Which GS1 symbol "GS1" means in the parity table. This SPEC does not say, so it is not written until someone defines it.
+8. **v0.2:** Which GS1 symbol "GS1" means in the parity table. Answered (#93): GS1-128 with application identifier (01) GTIN only, v0.3 (§7).
 9. **v0.2:** Item 5 is answered for v0.2: UPC-A is added (F8), as its own component that reuses the EAN-13 encoder.
 
 ## 16. Sources

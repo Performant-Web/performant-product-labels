@@ -8,4 +8,6 @@
 
 **v0.2 build order:** Milestone 6: `Barcode\Code39` with PHPUnit on known codes, then F7 in the picker's barcode type select (needs milestones 1 and 4). Milestone 7: `Barcode\Upca` on top of `Barcode\Ean13`, then F8 (needs milestones 1 and 4). Milestone 8: the new roll rows in `Layouts\Table` and F9 (needs milestone 2). The extended tests in SPEC §12 ship with each milestone.
 
-**Next:** feedback from the first users, then the items under "Later still" in SPEC §7 once Mike has decided them, then the Pro candidates in SPEC §7 (in the Pro repo, once v0.1 ships).
+**Then: v0.3** (decided on #93, `priority:3`, SPEC §7), in this order: the layout editor, then logo and image labels (after the layout editor), then GS1-128 with (01) GTIN. Uninstall handling for the new stored data is part of each.
+
+**Next:** feedback from the first users, then the Pro candidates in SPEC §7 (QR and DataMatrix, from our own encoder, in the Pro repo, once v0.1 ships). Fonts are not doing.
