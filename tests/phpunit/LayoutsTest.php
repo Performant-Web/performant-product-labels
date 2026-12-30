@@ -207,4 +207,37 @@ class LayoutsTest extends WP_UnitTestCase {
 		$this->assertSame( 'Changed', Table::get( 'a4-3x8' )['label'] );
 		$this->assertSame( self::IDS, array_keys( Table::all() ) );
 	}
+
+	public function test_custom_rows_follow_built_ins_and_the_filter_sees_them(): void {
+		$input = array(
+			'label'       => 'Mine',
+			'page_w'      => '210',
+			'page_h'      => '297',
+			'cols'        => '2',
+			'rows'        => '2',
+			'cell_w'      => '50',
+			'cell_h'      => '50',
+			'margin_top'  => '0',
+			'margin_left' => '0',
+			'gap_x'       => '0',
+			'gap_y'       => '0',
+		);
+		\Performant\ProductLabels\Layouts\Custom::save( $input );
+		\Performant\ProductLabels\Layouts\Custom::save( $input );
+		$this->assertSame( array_merge( self::IDS, array( 'custom-1', 'custom-2' ) ), array_keys( Table::all() ) );
+		$this->assertSame( 4, Table::cells_per_page( Table::get( 'custom-1' ) ) );
+
+		add_filter(
+			'perflabels_layouts',
+			static function ( $rows ) {
+				foreach ( $rows as $i => $row ) {
+					if ( 'custom-2' === $row['id'] ) {
+						$rows[ $i ]['label'] = 'Changed';
+					}
+				}
+				return $rows;
+			}
+		);
+		$this->assertSame( 'Changed', Table::get( 'custom-2' )['label'] );
+	}
 }

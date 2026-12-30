@@ -46,6 +46,7 @@ class LifecycleTest extends WP_UnitTestCase {
 			update_user_meta( $user_id, 'perflabels_prefs', array( 'layout' => 'a4-3x8' ) );
 		}
 		update_option( 'perflabels_offsets', array( 'a4-3x8' => array( 1, 1 ) ), false );
+		update_option( 'perflabels_custom_layouts', array( array( 'id' => 'custom-1' ) ), false );
 		$post_id = self::factory()->post->create();
 		update_post_meta( $post_id, '_sku', 'ABC-1' );
 		return $post_id;
@@ -70,6 +71,7 @@ class LifecycleTest extends WP_UnitTestCase {
 		Lifecycle::uninstall();
 
 		$this->assertContains( 'perflabels_offsets', $this->our_options() );
+		$this->assertContains( 'perflabels_custom_layouts', $this->our_options() );
 		$this->assertCount( 2, $this->our_user_meta() );
 	}
 

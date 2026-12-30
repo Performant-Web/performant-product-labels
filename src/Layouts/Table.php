@@ -9,7 +9,7 @@ namespace Performant\ProductLabels\Layouts;
 
 /**
  * One table in code (SPEC §9). All lengths are millimetres. Rows added or changed through the
- * perflabels_layouts filter are kept only if they pass validate_row(); a bad row is dropped silently.
+ * perflabels_layouts filter are kept only if they pass is_valid_row(); a bad row is dropped silently.
  */
 final class Table {
 
@@ -42,14 +42,14 @@ final class Table {
 	 * @return array<string, array<string, mixed>>
 	 */
 	public static function all(): array {
-		$rows = apply_filters( 'perflabels_layouts', self::built_in() );
+		$rows = apply_filters( 'perflabels_layouts', self::with_custom() );
 		if ( ! is_array( $rows ) ) {
 			return self::built_in_keyed();
 		}
 
 		$valid = array();
 		foreach ( $rows as $row ) {
-			if ( is_array( $row ) && self::validate_row( $row ) ) {
+			if ( is_array( $row ) && self::is_valid_row( $row ) ) {
 				$valid[ $row['id'] ] = self::normalise( $row );
 			}
 		}
@@ -62,7 +62,7 @@ final class Table {
 	 * Zero when the filter returned something that is not a list.
 	 */
 	public static function ignored_count(): int {
-		$rows = apply_filters( 'perflabels_layouts', self::built_in() );
+		$rows = apply_filters( 'perflabels_layouts', self::with_custom() );
 		return is_array( $rows ) ? max( 0, count( $rows ) - count( self::all() ) ) : 0;
 	}
 
@@ -92,7 +92,7 @@ final class Table {
 	 * @param array<string, mixed> $row A candidate row.
 	 * @return bool
 	 */
-	private static function validate_row( array $row ): bool {
+	public static function is_valid_row( array $row ): bool {
 		foreach ( self::FIELD_TYPES as $field => $type ) {
 			if ( ! array_key_exists( $field, $row ) || ! self::has_type( $row[ $field ], $type ) ) {
 				return false;
@@ -125,7 +125,7 @@ final class Table {
 	}
 
 	/**
-	 * Checks one field's type. Lengths must be positive, which validate_row checks; gaps may be zero.
+	 * Checks one field's type. Lengths must be positive, which is_valid_row checks; gaps may be zero.
 	 *
 	 * @param mixed  $value The field's value.
 	 * @param string $type  One of string, length, count, gap, bool.
@@ -150,7 +150,7 @@ final class Table {
 	/**
 	 * Casts a validated row to the types the rest of the plugin expects.
 	 *
-	 * @param array<string, mixed> $row A row that passed validate_row().
+	 * @param array<string, mixed> $row A row that passed is_valid_row().
 	 * @return array<string, mixed>
 	 */
 	private static function normalise( array $row ): array {
@@ -164,6 +164,15 @@ final class Table {
 			};
 		}
 		return $out;
+	}
+
+	/**
+	 * Built-in rows followed by the owner's custom rows, in creation order.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function with_custom(): array {
+		return array_merge( self::built_in(), Custom::rows() );
 	}
 
 	/**

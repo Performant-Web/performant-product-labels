@@ -8,6 +8,7 @@
 namespace Performant\ProductLabels\Print; // phpcs:ignore PHPCompatibility.Keywords.ForbiddenNames -- SPEC §9 names it Print\Calibration; PHP 8 allows it.
 
 use Performant\ProductLabels\Admin\Settings;
+use Performant\ProductLabels\Layouts\Custom;
 use Performant\ProductLabels\Layouts\Table;
 
 /**
@@ -63,6 +64,8 @@ final class Calibration {
 			);
 		}
 
+		// One query for the non-autoloaded options, so custom sheet sizes add none to the budget (SPEC §10).
+		wp_prime_option_caches( array( Settings::OFFSETS_OPTION, Settings::KEEP_OPTION, Custom::OPTION ) );
 		$layout = Table::get( is_string( $request['layout'] ?? null ) ? $request['layout'] : '' );
 		if ( null === $layout ) {
 			return array(
