@@ -1,4 +1,5 @@
 === Performant Product Labels for WooCommerce ===
+Contributors: performantweb
 Tags: barcode, labels, woocommerce, sku, print labels
 Requires at least: 6.8
 Tested up to: 7.2
