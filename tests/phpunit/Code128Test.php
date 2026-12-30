@@ -50,6 +50,10 @@ class Code128Test extends TestCase {
 		$this->assertSame( self::widths( $digits ), Code128::encode( $text ) );
 	}
 
+	public function test_widths_maps_symbol_values_to_the_table_patterns() {
+		$this->assertSame( self::widths( '2112141113232331112' ), Code128::widths( array( 104, 33, 106 ) ) );
+	}
+
 	public function test_abc_123_has_check_value_70_and_112_modules() {
 		$this->assertSame( 70, ( 104 + 1 * 33 + 2 * 34 + 3 * 35 + 4 * 13 + 5 * 17 + 6 * 18 + 7 * 19 ) % 103 );
 		$widths = Code128::encode( 'ABC-123' );

@@ -218,6 +218,7 @@ Terms are as above. The Must never rules apply unchanged: a barcode a type canno
 | 17 | `Layouts\Custom` (**v0.3**) | Stores, validates, adds, replaces and deletes owner-made sheet sizes (option `perflabels_custom_layouts`, ids `custom-<n>`, at most 20); `Layouts\Table` merges them after the built-ins | 4 |
 | 18 | `Admin\LayoutEditor` (**v0.3**) | The "Custom sheet sizes" section on the Print labels screen and the `perflabels_layout_save` and `perflabels_layout_delete` actions (manage_woocommerce) | 17 |
 | 19 | `Admin\Logo` (**v0.3**) | The "Image on the labels" control on the Print labels screen, `Logo::id()`, and the `perflabels_logo` action (manage_woocommerce); one attachment ID per layout from the media library | 17 |
+| 20 | `Barcode\Gs1128` (**v0.3**) | Validates a GTIN-8, -12, -13 or -14 and its check digit, pads it to 14 digits and encodes GS1-128 with AI (01) on `Barcode\Code128` (set C, FNC1) via `Code128::widths()`; gives the human-readable `(01) ` line | 1 |
 
 `Barcode\Svg` (3) also draws components 15 and 16; `Layouts\Table` (4) gains the new roll rows (F9). No other component changes.
 
@@ -254,6 +255,7 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 | `src/Privacy` | §13 | administrator |
 | `src/Barcode/Code39` (**v0.2**) | F7 | administrator, shop_manager |
 | `src/Barcode/Upca` (**v0.2**) | F8 | administrator, shop_manager |
+| `src/Barcode/Gs1128` (**v0.3**) | F7 | administrator, shop_manager |
 
 ## 10. Performance budget
 
@@ -298,6 +300,7 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 | F7, F8 (**v0.2**) | PHPUnit `SvgTest` extended | Quiet zone present and no external reference for both new types |
 | F9 (**v0.2**) | PHPUnit `LayoutsTest` extended | Each new roll row fits its page; CSS matches the row; a removed layout falls back to the default |
 | Must never 3 (**v0.3**) | PHPUnit `PrintPageTest` extended; Playwright `labels-flow.spec` | The layout's image starts every cell, only when stored on this site; none, deleted, non-image or off-site draws nothing; 500 labels stay in budget; the image loads |
+| F7 (**v0.3**) | PHPUnit `Gs1128Test` (known GTIN-8, -12, -13 and -14 bar patterns, 134 modules, `text()`, empty, characters, length, check) and `Code128Test::widths()` | Bars equal the published pattern; invalid input refused with a reason |
 | F7, F8, F9 (**v0.2**) | PHPUnit `CapabilityTest` extended; `NoWriteTest` and `NoRequestTest` run with each new type | Refused without `edit_products`; no write and no outbound request |
 | F7, F8, F9 (**v0.2**) | Playwright `labels-flow.spec` extended | Each new type and roll row can be chosen and the print page renders; the empty and error messages show |
 
