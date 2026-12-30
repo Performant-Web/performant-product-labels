@@ -12,13 +12,14 @@ import { submitLoginForm } from '../utils/login';
 // action (`nonce_for`).
 const REST: string[] = [];
 const AJAX: string[] = [];
-const ADMIN_POST: string[] = [ 'admin_post_perflabels_calibration', 'admin_post_perflabels_layout_delete', 'admin_post_perflabels_layout_save', 'admin_post_perflabels_offsets', 'admin_post_perflabels_print' ];
+const ADMIN_POST: string[] = [ 'admin_post_perflabels_calibration', 'admin_post_perflabels_layout_delete', 'admin_post_perflabels_layout_save', 'admin_post_perflabels_logo', 'admin_post_perflabels_offsets', 'admin_post_perflabels_print' ];
 
 // The admin-post actions: how each is called, and what it would change or show.
 const ACTIONS = [
 	{ action: 'perflabels_calibration', method: 'GET' },
 	{ action: 'perflabels_layout_delete', method: 'POST' },
 	{ action: 'perflabels_layout_save', method: 'POST' },
+	{ action: 'perflabels_logo', method: 'POST' },
 	{ action: 'perflabels_offsets', method: 'POST' },
 	{ action: 'perflabels_print', method: 'POST' },
 ] as const;

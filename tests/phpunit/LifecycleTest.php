@@ -16,6 +16,13 @@ use WP_UnitTestCase;
 class LifecycleTest extends WP_UnitTestCase {
 
 	/**
+	 * Attachment seeded as a logo.
+	 *
+	 * @var int
+	 */
+	private int $attachment = 0;
+
+	/**
 	 * Our option names in this site's options table.
 	 *
 	 * @return string[]
@@ -47,6 +54,13 @@ class LifecycleTest extends WP_UnitTestCase {
 		}
 		update_option( 'perflabels_offsets', array( 'a4-3x8' => array( 1, 1 ) ), false );
 		update_option( 'perflabels_custom_layouts', array( array( 'id' => 'custom-1' ) ), false );
+		$this->attachment = self::factory()->attachment->create(
+			array(
+				'post_mime_type' => 'image/png',
+				'file'           => 'logo.png',
+			)
+		);
+		update_option( 'perflabels_logos', array( 'a4-3x8' => $this->attachment ), false );
 		$post_id = self::factory()->post->create();
 		update_post_meta( $post_id, '_sku', 'ABC-1' );
 		return $post_id;
@@ -60,6 +74,7 @@ class LifecycleTest extends WP_UnitTestCase {
 
 		$this->assertSame( array(), $this->our_options() );
 		$this->assertSame( array(), $this->our_user_meta() );
+		$this->assertNotNull( get_post( $this->attachment ), 'the media library is never touched' );
 		wp_cache_flush();
 		$this->assertSame( $before, get_post_meta( $post_id ) );
 	}
@@ -72,6 +87,7 @@ class LifecycleTest extends WP_UnitTestCase {
 
 		$this->assertContains( 'perflabels_offsets', $this->our_options() );
 		$this->assertContains( 'perflabels_custom_layouts', $this->our_options() );
+		$this->assertContains( 'perflabels_logos', $this->our_options() );
 		$this->assertCount( 2, $this->our_user_meta() );
 	}
 

@@ -45,7 +45,7 @@ final class Picker {
 	/** Echo the screen from the query string. */
 	public static function render(): void {
 		// One query for the non-autoloaded options, so custom sheet sizes add none to the budget (SPEC §10).
-		wp_prime_option_caches( array( Settings::OFFSETS_OPTION, Settings::KEEP_OPTION, Custom::OPTION ) );
+		wp_prime_option_caches( array( Settings::OFFSETS_OPTION, Settings::KEEP_OPTION, Custom::OPTION, Logo::OPTION ) );
 		$query = wp_unslash( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen; nothing is changed.
 		echo '<div class="wrap"><h1>' . esc_html__( 'Print labels', 'performant-product-labels' ) . '</h1>';
 		self::notice( $query );
@@ -98,6 +98,7 @@ final class Picker {
 		$notice = $query['perflabels_notice'] ?? '';
 		if ( is_string( $notice ) ) {
 			LayoutEditor::notice( $notice );
+			Logo::notice( $notice );
 		}
 		if ( 'saved' === $notice ) {
 			echo '<div class="notice notice-success"><p>' . esc_html__( 'Offsets saved.', 'performant-product-labels' ) . '</p></div>';
@@ -198,6 +199,7 @@ final class Picker {
 		self::options( $prefs );
 		echo '<p><button type="submit" class="button button-primary">' . esc_html__( 'Print labels', 'performant-product-labels' ) . '</button></p></form>';
 		Settings::render_offsets( $prefs['layout'] );
+		Logo::render( $prefs['layout'] );
 	}
 
 	/**
