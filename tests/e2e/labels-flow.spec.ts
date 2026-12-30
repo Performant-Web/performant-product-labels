@@ -1,6 +1,7 @@
 import { test, expect, type TestInfo } from '@wordpress/e2e-test-utils-playwright';
 import type { RequestUtils } from '@wordpress/e2e-test-utils-playwright';
 import type { Page } from '@playwright/test';
+import path from 'path';
 
 // A SKU per test run without the clock: worker and repeat indexes differ between concurrent or repeated runs.
 function skuFor( testInfo: TestInfo, prefix: string ): string {
@@ -252,6 +253,51 @@ test( 'add a custom sheet size, print with it and delete it', async ( { admin, p
 		await expect( page.getByText( 'Sheet size deleted.' ) ).toBeVisible();
 		await expect( page.locator( 'select[name="layout"] option', { hasText: 'E2E tag 70x40' } ) ).toHaveCount( 0 );
 	} finally {
+		await removeProductsWithSku( requestUtils, sku );
+	}
+} );
+
+// The layout's image is drawn in the first cell and loads from this site (SPEC §7 v0.3, #99).
+test( 'print with an image chosen for the layout', async ( { admin, page, requestUtils }, testInfo ) => {
+	const sku = skuFor( testInfo, 'LOGO' );
+	await removeProductsWithSku( requestUtils, sku );
+	const media = await requestUtils.uploadMedia( path.resolve( __dirname, 'fixtures/logo.png' ) );
+
+	let productId = 0;
+	try {
+		const product = ( await requestUtils.rest( {
+			method: 'POST',
+			path: '/wc/v3/products',
+			data: { name: 'Logo product', type: 'simple', regular_price: '4.50', sku },
+		} ) ) as { id: number };
+		productId = product.id;
+
+		// The image form shows with a pick list; saving it redirects, so pick again by id afterwards.
+		await admin.visitAdminPage( 'admin.php', `page=perflabels&ids=${ product.id }` );
+		// The media modal's script fills the ID and submits; do the same without the modal.
+		await page.locator( '#perflabels-logo-id' ).evaluate( ( field: HTMLInputElement, id: string ) => {
+			field.value = id;
+			field.form?.submit();
+		}, String( media.id ) );
+		await page.waitForURL( /perflabels_notice=logo_saved/ );
+
+		await admin.visitAdminPage( 'admin.php', `page=perflabels&ids=${ product.id }` );
+
+		const [ tab ] = await Promise.all( [
+			page.context().waitForEvent( 'page' ),
+			page.getByRole( 'button', { name: 'Print labels' } ).click(),
+		] );
+		await tab.waitForLoadState( 'load' );
+		const image = tab.locator( '.perflabels-cell' ).first().locator( '.perflabels-logo img' );
+		await expect( image ).toHaveCount( 1 );
+		expect( await image.evaluate( ( img: HTMLImageElement ) => img.naturalWidth ) ).toBeGreaterThan( 0 );
+	} finally {
+		await admin.visitAdminPage( 'admin.php', `page=perflabels&ids=${ productId }` );
+		const remove = page.getByRole( 'button', { name: 'Remove image' } );
+		if ( await remove.count() ) {
+			await remove.click();
+		}
+		await requestUtils.rest( { method: 'DELETE', path: `/wp/v2/media/${ media.id }`, params: { force: true } } );
 		await removeProductsWithSku( requestUtils, sku );
 	}
 } );

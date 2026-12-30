@@ -147,6 +147,58 @@ class PrintPageTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** An image attachment in the media library; returns its ID. */
+	private function image(): int {
+		return self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+	}
+
+	public function test_every_cell_starts_with_the_layout_image(): void {
+		$id     = $this->image();
+		$layout = array_merge( Table::get( 'a4-3x8' ), array( 'rows' => 2 ) ); // 6 cells.
+		$url    = wp_get_attachment_image_url( $id, 'medium' );
+		$html   = Page::render( $this->built( 8, $layout ), $layout, 0.0, 0.0, $url );
+		$this->assertSame( 8, substr_count( $html, '<div class="perflabels-logo"><img src="' . esc_url( $url ) . '" alt=""></div>' ) );
+		$this->assertSame( 8, preg_match_all( '/<div class="perflabels-cell c\d+"><div class="perflabels-logo">/', $html ) );
+		$this->assertStringContainsString( '<body class="has-logo">', $html );
+		$this->assertStringContainsString( '.has-logo .perflabels-bars{height:40%}', $html );
+		$this->assertDoesNotMatchRegularExpression( '/src="?https?:\/\/(?!' . preg_quote( wp_parse_url( home_url(), PHP_URL_HOST ), '/' ) . ')/', $html );
+	}
+
+	public function test_no_image_deleted_or_non_image_draws_nothing(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$product = new WC_Product_Simple();
+		$product->set_name( 'P' );
+		$product->set_sku( 'S1' );
+		$product->save();
+		$id    = $this->image();
+		$other = self::factory()->attachment->create( array( 'post_mime_type' => 'application/pdf' ) );
+		$ask   = fn() => Page::response(
+			array(
+				'_wpnonce' => wp_create_nonce( Page::ACTION ),
+				'layout'   => 'a4-3x8',
+				'picks'    => array( $product->get_id() => 1 ),
+			)
+		);
+
+		$this->assertStringNotContainsString( 'perflabels-logo"', $ask()['body'] );
+		foreach ( array( $other, 999999 ) as $bad ) {
+			update_option( \Performant\ProductLabels\Admin\Logo::OPTION, array( 'a4-3x8' => $bad ) );
+			$body = $ask()['body'];
+			$this->assertStringNotContainsString( 'perflabels-logo"', $body );
+			$this->assertStringNotContainsString( 'not stored on this site', $body );
+		}
+		update_option( \Performant\ProductLabels\Admin\Logo::OPTION, array( 'a4-3x8' => $id ) );
+		$this->assertSame( 1, substr_count( $ask()['body'], '<div class="perflabels-logo">' ) );
+
+		add_filter(
+			'wp_get_attachment_image_src',
+			static fn( $image ) => is_array( $image ) ? array( 'https://cdn.example.net/x.jpg' ) + $image : $image
+		);
+		$body = $ask()['body'];
+		$this->assertStringNotContainsString( '<img', $body );
+		$this->assertStringContainsString( 'The image for this layout is not stored on this site, so the labels are printed without it.', $body );
+	}
+
 	public function test_left_out_line_states_the_numbers(): void {
 		$layout = Table::get( 'a4-3x8' );
 		$html   = Page::render( $this->built( 500, $layout, 'T', 120 ), $layout, 0.0, 0.0 );
@@ -165,7 +217,11 @@ class PrintPageTest extends WP_UnitTestCase {
 		$this->assert_500_labels_in_budget( 'upca' );
 	}
 
-	private function assert_500_labels_in_budget( string $type ): void {
+	public function test_500_labels_with_an_image_stay_in_budget(): void {
+		$this->assert_500_labels_in_budget( 'code128', true );
+	}
+
+	private function assert_500_labels_in_budget( string $type, bool $with_image = false ): void {
 		global $wpdb;
 		if ( ! class_exists( 'WC_Product_Simple' ) ) {
 			$this->markTestSkipped( 'WooCommerce is not active.' );
@@ -180,6 +236,9 @@ class PrintPageTest extends WP_UnitTestCase {
 			$picks[ $product->get_id() ] = 2;
 		}
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		if ( $with_image ) {
+			update_option( \Performant\ProductLabels\Admin\Logo::OPTION, array( 'a4-3x8' => $this->image() ) );
+		}
 		$nonce    = wp_create_nonce( Page::ACTION ); // Set-up, outside the measured window.
 		$before   = $wpdb->num_queries;
 		$response = Page::response(
@@ -196,5 +255,6 @@ class PrintPageTest extends WP_UnitTestCase {
 		$this->assertLessThanOrEqual( 9, $used, "Page::response() ran $used queries; SPEC §10 allows 9." );
 		$this->assertLessThanOrEqual( 3145728, strlen( $response['body'] ) );
 		$this->assertSame( 500, substr_count( $response['body'], '<div class="perflabels-cell' ) );
+		$this->assertSame( $with_image ? 500 : 0, substr_count( $response['body'], '<div class="perflabels-logo">' ) );
 	}
 }

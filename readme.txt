@@ -63,6 +63,10 @@ From WooCommerce's own GTIN field on each product. Choose "GTIN" under "Barcode 
 
 Yes. On WooCommerce → Print labels, open "Custom sheet sizes" near the bottom of the screen (shop managers and administrators see it). Enter the page size, grid, label size, margins and gaps in millimetres, then press "Add sheet size"; it appears in the Layout list. You can keep up to 20 custom sizes, and edit or delete them from the same section. The calibration page and printer offset work for them like for any other layout.
 
+= Can I put my logo on the labels? =
+
+Yes. Upload the image to your media library, then on WooCommerce → Print labels enter its ID under "Image on the labels" for the layout you print with and press "Choose image". It is printed at the top of every label. The image must be stored on this site; if your media is served from another host, the labels are printed without it and the print page says so.
+
 = What is stored? =
 
 Each user's last choices (layout, options and the Print labels screen settings) in that user's profile, and the printer offsets for each layout. Nothing is stored on products.
@@ -78,6 +82,7 @@ Open the Print labels screen, expand "Copy diagnostics", and paste that block in
 == Changelog ==
 
 = 0.1.0 =
+* The image chosen for a layout is now printed at the top of every label (images stored on this site only).
 * Added a "Custom sheet sizes" section on the Print labels screen to add, edit and delete your own sheet sizes.
 * Added an "Image on the labels" choice per sheet size on the Print labels screen (the image is printed in a later release).
 * Added two roll sizes: 40 × 30 mm and 100 × 50 mm.
