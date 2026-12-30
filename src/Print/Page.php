@@ -9,6 +9,7 @@ namespace Performant\ProductLabels\Print; // phpcs:ignore PHPCompatibility.Keywo
 
 use Performant\ProductLabels\Admin\Settings;
 use Performant\ProductLabels\Labels\Builder;
+use Performant\ProductLabels\Layouts\Custom;
 use Performant\ProductLabels\Layouts\Table;
 
 /**
@@ -53,6 +54,8 @@ final class Page {
 			return self::fail( 403, $denied );
 		}
 
+		// One query for the non-autoloaded options, so custom sheet sizes add none to the budget (SPEC §10).
+		wp_prime_option_caches( array( Settings::OFFSETS_OPTION, Settings::KEEP_OPTION, Custom::OPTION ) );
 		$layout  = Table::get( is_string( $request['layout'] ?? null ) ? $request['layout'] : Table::DEFAULT );
 		$options = self::options( $request );
 		if ( null === $layout || null === $options ) {

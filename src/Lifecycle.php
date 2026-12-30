@@ -8,6 +8,7 @@
 namespace Performant\ProductLabels;
 
 use Performant\ProductLabels\Admin\Settings;
+use Performant\ProductLabels\Layouts;
 
 /**
  * Called from uninstall.php. Products are never touched; deactivation does nothing.
@@ -52,6 +53,7 @@ final class Lifecycle {
 			return true;
 		}
 		delete_option( Settings::OFFSETS_OPTION );
+		delete_option( Layouts\Custom::OPTION );
 		delete_option( Settings::KEEP_OPTION );
 		return false;
 	}

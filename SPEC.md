@@ -215,6 +215,7 @@ Terms are as above. The Must never rules apply unchanged: a barcode a type canno
 | 14 | `Admin\Diagnostics` | The Copy diagnostics block and the Site Health → Info section | 4, 11 |
 | 15 | `Barcode\Code39` (**v0.2**) | Encodes a string to a list of bar widths with start and stop characters; returns an error for unsupported characters (F7) | none |
 | 16 | `Barcode\Upca` (**v0.2**) | Validates 12 digits and the check digit, or accepts a 13-digit number that starts with 0; hands the 13 digits to `Barcode\Ean13` (F8) | 2 |
+| 17 | `Layouts\Custom` (**v0.3**) | Stores, validates, adds, replaces and deletes owner-made sheet sizes (option `perflabels_custom_layouts`, ids `custom-<n>`, at most 20); `Layouts\Table` merges them after the built-ins | 4 |
 
 `Barcode\Svg` (3) also draws components 15 and 16; `Layouts\Table` (4) gains the new roll rows (F9). No other component changes.
 
@@ -226,6 +227,7 @@ Terms are as above. The Must never rules apply unchanged: a barcode a type canno
 | Offsets per layout | option `perflabels_offsets` (layout id → x, y in mm) | 0, 0 | Yes |
 | Add the check digit | within `perflabels_prefs` | off | Yes |
 | Use capitals for Code 39 | within `perflabels_prefs` | off | Yes |
+| Custom sheet sizes | option `perflabels_custom_layouts` | none | Yes, unless kept |
 | Keep print settings when the plugin is deleted | option `perflabels_keep_data` (`'1'` when ticked, absent otherwise; not autoloaded), a box in the printer offset form | off | Yes, unless ticked |
 
 No custom tables, no cron, no transients, no post meta of ours. Nothing is written to products.
@@ -308,7 +310,7 @@ Edge cases to test: a SKU of 1 character and of 80 characters; a SKU with spaces
 - **Install:** a requirement check that shows a notice on the Plugins screen and does nothing else when WooCommerce is missing or older than the header's `WC requires at least` (11.2). Nothing is created.
 - **Upgrade:** option and meta keys never change name; a later version adds, never renames.
 - **Deactivate:** nothing to clean; data is kept.
-- **Uninstall:** removes `perflabels_offsets`, `perflabels_keep_data` and the user meta `perflabels_prefs`, unless "Keep print settings when the plugin is deleted" is ticked. Multisite: each site follows its own box; the user meta (network-wide) is kept if any site's box is ticked. Products are never touched.
+- **Uninstall:** removes `perflabels_offsets`, `perflabels_custom_layouts`, `perflabels_keep_data` and the user meta `perflabels_prefs`, unless "Keep print settings when the plugin is deleted" is ticked. Multisite: each site follows its own box; the user meta (network-wide) is kept if any site's box is ticked. Products are never touched.
 
 ## 15. Open questions
 

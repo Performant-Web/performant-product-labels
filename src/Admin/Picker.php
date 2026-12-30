@@ -9,6 +9,7 @@ namespace Performant\ProductLabels\Admin;
 
 use Performant\ProductLabels\Labels\Builder;
 use Performant\ProductLabels\Labels\Source;
+use Performant\ProductLabels\Layouts\Custom;
 use Performant\ProductLabels\Layouts\Table;
 use Performant\ProductLabels\Print\Page;
 use WC_Product;
@@ -43,6 +44,8 @@ final class Picker {
 
 	/** Echo the screen from the query string. */
 	public static function render(): void {
+		// One query for the non-autoloaded options, so custom sheet sizes add none to the budget (SPEC §10).
+		wp_prime_option_caches( array( Settings::OFFSETS_OPTION, Settings::KEEP_OPTION, Custom::OPTION ) );
 		$query = wp_unslash( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen; nothing is changed.
 		echo '<div class="wrap"><h1>' . esc_html__( 'Print labels', 'performant-product-labels' ) . '</h1>';
 		self::notice( $query );
