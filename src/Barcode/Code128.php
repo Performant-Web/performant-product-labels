@@ -73,6 +73,16 @@ final class Code128 {
 		$values[] = $sum % 103;
 		$values[] = self::STOP;
 
+		return self::widths( $values );
+	}
+
+	/**
+	 * Element widths for a list of symbol values (0 to 106), from the symbol table.
+	 *
+	 * @param array<int, int> $values Symbol values, start and stop included.
+	 * @return list<int>
+	 */
+	public static function widths( array $values ): array {
 		$patterns = explode( ' ', self::PATTERNS );
 		$widths   = array();
 		foreach ( $values as $value ) {
