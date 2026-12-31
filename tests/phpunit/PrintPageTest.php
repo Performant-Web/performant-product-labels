@@ -7,6 +7,7 @@
 
 namespace Performant\ProductLabels\Tests;
 
+use Performant\ProductLabels\Layouts\Custom;
 use Performant\ProductLabels\Layouts\Table;
 use Performant\ProductLabels\Print\Page;
 use WC_Product_Simple;
@@ -225,6 +226,28 @@ class PrintPageTest extends WP_UnitTestCase {
 		$this->assert_500_labels_in_budget( 'code128', true );
 	}
 
+	/**
+	 * Valid form input for a custom sheet.
+	 *
+	 * @param string $label Sheet name.
+	 * @return array<string,string>
+	 */
+	private function custom_sheet( string $label ): array {
+		return array(
+			'label'       => $label,
+			'page_w'      => '210',
+			'page_h'      => '297',
+			'cols'        => '2',
+			'rows'        => '4',
+			'cell_w'      => '90',
+			'cell_h'      => '60',
+			'margin_top'  => '10',
+			'margin_left' => '10',
+			'gap_x'       => '2',
+			'gap_y'       => '2',
+		);
+	}
+
 	private function assert_500_labels_in_budget( string $type, bool $with_image = false ): void {
 		global $wpdb;
 		if ( ! class_exists( 'WC_Product_Simple' ) ) {
@@ -242,6 +265,10 @@ class PrintPageTest extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		if ( $with_image ) {
 			update_option( \Performant\ProductLabels\Admin\Logo::OPTION, array( 'a4-3x8' => $this->image() ) );
+		}
+		// Two stored custom sheets, so the budget covers the custom-layouts option as well (SPEC §9, #96).
+		foreach ( array( 'Sheet A', 'Sheet B' ) as $label ) {
+			$this->assertTrue( Custom::save( $this->custom_sheet( $label ) )['ok'] );
 		}
 		$nonce    = wp_create_nonce( Page::ACTION ); // Set-up, outside the measured window.
 		$before   = $wpdb->num_queries;

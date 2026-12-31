@@ -116,7 +116,7 @@ class CustomLayoutsTest extends WP_UnitTestCase {
 		);
 		$this->assertTrue( Custom::rows()[0]['roll'] );
 		$autoload = $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", Custom::OPTION ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$this->assertContains( $autoload, array( 'no', 'off' ) );
+		$this->assertSame( 'off', $autoload ); // WordPress 6.6+ stores autoload=false as 'off'; the plugin requires 6.8.
 
 		Custom::delete( 'custom-1' );
 		$this->assertFalse( $this->stored() );

@@ -45,6 +45,7 @@ final class Custom {
 	 * @return array{ok:bool,id:string,error:string}
 	 */
 	public static function save( array $raw, string $id = '' ): array {
+		// rows() drops a broken stored row, so a save rewrites the option without it and its number can be reused.
 		$stored = self::rows();
 		$index  = null;
 		if ( '' !== $id ) {

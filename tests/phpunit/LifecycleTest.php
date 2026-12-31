@@ -101,6 +101,7 @@ class LifecycleTest extends WP_UnitTestCase {
 		foreach ( array( $second, $third ) as $site ) {
 			switch_to_blog( $site );
 			update_option( 'perflabels_offsets', array( 'a4-3x8' => array( 1, 1 ) ), false );
+			update_option( 'perflabels_custom_layouts', array( array( 'id' => 'custom-1' ) ), false );
 			restore_current_blog();
 		}
 
@@ -115,8 +116,14 @@ class LifecycleTest extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->our_user_meta() );
 
 		$this->seed();
+		foreach ( array( $second, $third ) as $site ) {
+			switch_to_blog( $site );
+			update_option( 'perflabels_offsets', array( 'a4-3x8' => array( 2, 2 ) ), false );
+			update_option( 'perflabels_custom_layouts', array( array( 'id' => 'custom-1' ) ), false );
+			restore_current_blog();
+		}
+		// Only the second site ticks "Keep data"; the third is not ticked and must lose everything.
 		switch_to_blog( $second );
-		update_option( 'perflabels_offsets', array( 'a4-3x8' => array( 2, 2 ) ), false );
 		update_option( 'perflabels_keep_data', '1', false );
 		restore_current_blog();
 
@@ -125,6 +132,10 @@ class LifecycleTest extends WP_UnitTestCase {
 		$this->assertSame( array(), $this->our_options() );
 		switch_to_blog( $second );
 		$this->assertContains( 'perflabels_offsets', $this->our_options() );
+		$this->assertContains( 'perflabels_custom_layouts', $this->our_options() );
+		restore_current_blog();
+		switch_to_blog( $third );
+		$this->assertNotContains( 'perflabels_custom_layouts', $this->our_options() );
 		restore_current_blog();
 		$this->assertCount( 2, $this->our_user_meta() );
 	}
