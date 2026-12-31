@@ -255,7 +255,7 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 | `src/Privacy` | §13 | administrator |
 | `src/Barcode/Code39` (**v0.2**) | F7 | administrator, shop_manager |
 | `src/Barcode/Upca` (**v0.2**) | F8 | administrator, shop_manager |
-| `src/Barcode/Gs1128` (**v0.3**) | F7 | administrator, shop_manager |
+| `src/Barcode/Gs1128` (**v0.3**) | F3 | administrator, shop_manager |
 
 ## 10. Performance budget
 
@@ -300,7 +300,7 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 | F7, F8 (**v0.2**) | PHPUnit `SvgTest` extended | Quiet zone present and no external reference for both new types |
 | F9 (**v0.2**) | PHPUnit `LayoutsTest` extended | Each new roll row fits its page; CSS matches the row; a removed layout falls back to the default |
 | Must never 3 (**v0.3**) | PHPUnit `PrintPageTest` extended; Playwright `labels-flow.spec` | The layout's image starts every cell, only when stored on this site; none, deleted, non-image or off-site draws nothing; 500 labels stay in budget; the image loads |
-| F7 (**v0.3**) | PHPUnit `Gs1128Test` (known GTIN-8, -12, -13 and -14 bar patterns, 134 modules, `text()`, empty, characters, length, check) and `Code128Test::widths()` | Bars equal the published pattern; invalid input refused with a reason |
+| F3 (**v0.3**) | PHPUnit `Gs1128Test` (known GTIN-8, -12, -13 and -14 bar patterns, 134 modules, `text()`, empty, characters, length, check) and `Code128Test::widths()` | Bars equal the published pattern; invalid input refused with a reason |
 | F7, F8, F9 (**v0.2**) | PHPUnit `CapabilityTest` extended; `NoWriteTest` and `NoRequestTest` run with each new type | Refused without `edit_products`; no write and no outbound request |
 | F7, F8, F9 (**v0.2**) | Playwright `labels-flow.spec` extended | Each new type and roll row can be chosen and the print page renders; the empty and error messages show |
 

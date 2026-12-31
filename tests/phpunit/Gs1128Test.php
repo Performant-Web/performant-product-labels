@@ -3,6 +3,11 @@
  * GS1-128 (01) encoder. Known values: ISO/IEC 15417 (Code 128, 2007 edition) symbol table and the
  * GS1 General Specifications (GS1-128, AI (01), GTIN formats and mod-10 check digit).
  *
+ * How the expected widths were derived: each string is written symbol by symbol from the ISO/IEC 15417
+ * Code 128 table (2007 edition), in order: Start C, FNC1, the eight set C pairs of "01" plus the padded
+ * GTIN-14, the check symbol, Stop. The 11 symbols before Stop are 11 modules each and Stop is 13, so every
+ * pattern must sum to 11 × 11 + 13 = 134; the known-value test asserts that as well.
+ *
  * @package Performant\ProductLabels
  */
 
