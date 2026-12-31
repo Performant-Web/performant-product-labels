@@ -301,6 +301,7 @@ No custom tables, no cron, no transients, no post meta of ours. Nothing is writt
 | F9 (**v0.2**) | PHPUnit `LayoutsTest` extended | Each new roll row fits its page; CSS matches the row; a removed layout falls back to the default |
 | Must never 3 (**v0.3**) | PHPUnit `PrintPageTest` extended; Playwright `labels-flow.spec` | The layout's image starts every cell, only when stored on this site; none, deleted, non-image or off-site draws nothing; 500 labels stay in budget; the image loads |
 | F3 (**v0.3**) | PHPUnit `Gs1128Test` (known GTIN-8, -12, -13 and -14 bar patterns, 134 modules, `text()`, empty, characters, length, check) and `Code128Test::widths()` | Bars equal the published pattern; invalid input refused with a reason |
+| F3 (**v0.3**) | PHPUnit `PrintPageTest` extended, `BuilderTest::test_gs1128` | A GS1-128 label prints the (01) line in place of the SKU; a label without bars prints its message; 500 GS1-128 labels stay in budget |
 | F7, F8, F9 (**v0.2**) | PHPUnit `CapabilityTest` extended; `NoWriteTest` and `NoRequestTest` run with each new type | Refused without `edit_products`; no write and no outbound request |
 | F7, F8, F9 (**v0.2**) | Playwright `labels-flow.spec` extended | Each new type and roll row can be chosen and the print page renders; the empty and error messages show |
 

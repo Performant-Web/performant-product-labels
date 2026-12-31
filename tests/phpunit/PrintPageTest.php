@@ -34,15 +34,17 @@ class PrintPageTest extends WP_UnitTestCase {
 	 * @param array<string,mixed> $layout Layout row.
 	 * @param string              $name   Product name.
 	 * @param int                 $left   Left out.
+	 * @param string              $hri    Human-readable line under the bars (GS1-128), or ''.
 	 * @return array<string,mixed>
 	 */
-	private function built( int $count, array $layout, string $name = 'Thing', int $left = 0 ): array {
+	private function built( int $count, array $layout, string $name = 'Thing', int $left = 0, string $hri = '' ): array {
 		$label = array(
 			'name'    => $name,
 			'sku'     => 'A1',
 			'price'   => '',
 			'svg'     => '<svg></svg>',
 			'message' => '',
+			'hri'     => $hri,
 		);
 		return array(
 			'pages'    => array_chunk( array_fill( 0, $count, $label ), Table::cells_per_page( $layout ) ),
@@ -129,6 +131,47 @@ class PrintPageTest extends WP_UnitTestCase {
 
 		$built['pages'][0][0]['price'] = '$0.00';
 		$this->assertStringContainsString( '<div class="perflabels-price" dir="auto">$0.00</div>', Page::render( $built, $layout, 0.0, 0.0 ) );
+	}
+
+	public function test_gs1128_label_prints_the_hri_line_in_place_of_the_sku(): void {
+		$layout = Table::get( 'a4-3x8' );
+		$built  = $this->built( 1, $layout, 'Thing', 0, '(01) 00036000291452' );
+
+		$built['pages'][0][0]['sku'] = 'ABC-123';
+
+		$html = Page::render( $built, $layout, 0.0, 0.0 );
+		$this->assertStringContainsString( '<div class="perflabels-sku" dir="auto">(01) 00036000291452</div>', $html );
+		$this->assertStringNotContainsString( 'ABC-123', $html );
+	}
+
+	public function test_code128_label_still_prints_the_sku(): void {
+		$layout = Table::get( 'a4-3x8' );
+		$built  = $this->built( 1, $layout );
+
+		$built['pages'][0][0]['sku'] = 'ABC-123';
+
+		$html = Page::render( $built, $layout, 0.0, 0.0 );
+		$this->assertStringContainsString( '<div class="perflabels-sku" dir="auto">ABC-123</div>', $html );
+	}
+
+	public function test_label_without_bars_prints_its_message_never_the_hri(): void {
+		$layout = Table::get( 'a4-3x8' );
+		$built  = $this->built( 1, $layout, 'Thing', 0, '(01) 00036000291452' );
+
+		$built['pages'][0][0]['svg'] = '';
+
+		$built['pages'][0][0]['message'] = 'No GTIN';
+
+		$html = Page::render( $built, $layout, 0.0, 0.0 );
+		$this->assertStringContainsString( '<div class="perflabels-sku" dir="auto">No GTIN</div>', $html );
+		$this->assertStringNotContainsString( '(01) 00036000291452', $html );
+	}
+
+	public function test_hri_text_is_escaped(): void {
+		$layout = Table::get( 'a4-3x8' );
+		$html   = Page::render( $this->built( 1, $layout, 'Thing', 0, '<b>(01)</b>' ), $layout, 0.0, 0.0 );
+		$this->assertStringContainsString( '&lt;b&gt;(01)&lt;/b&gt;', $html );
+		$this->assertStringNotContainsString( '<b>', $html );
 	}
 
 	public function test_sheet_grid_stays_physical_in_a_right_to_left_site(): void {
