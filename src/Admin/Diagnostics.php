@@ -123,7 +123,7 @@ final class Diagnostics {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- WooCommerce's capability.
 			return;
 		}
-		echo '<details class="perflabels-diagnostics"><summary>' . esc_html__( 'Copy diagnostics', 'performant-product-labels' ) . '</summary>';
+		echo '<details class="perflabels-diagnostics"><summary style="padding:4px 0">' . esc_html__( 'Copy diagnostics', 'performant-product-labels' ) . '</summary>';
 		echo '<p><label for="perflabels-diagnostics">' . esc_html__( 'Paste this into a support request. It holds no product, SKU or personal data.', 'performant-product-labels' ) . '</label></p>';
 		echo '<textarea id="perflabels-diagnostics" class="large-text code" rows="12" readonly>' . esc_textarea( self::text() ) . '</textarea>';
 		echo '<p><button type="button" class="button" id="perflabels-copy">' . esc_html__( 'Copy', 'performant-product-labels' ) . '</button> ';

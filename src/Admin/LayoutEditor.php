@@ -156,7 +156,7 @@ final class LayoutEditor {
 		$edit  = is_string( $query['perflabels_edit'] ?? null ) ? $query['perflabels_edit'] : '';
 		$open  = '' !== $edit || ( is_string( $query['perflabels_notice'] ?? null ) && in_array( $query['perflabels_notice'], self::NOTICES, true ) );
 
-		echo '<details class="perflabels-layouts"' . ( $open ? ' open' : '' ) . '><summary>' . esc_html__( 'Custom sheet sizes', 'performant-product-labels' ) . '</summary>';
+		echo '<details class="perflabels-layouts"' . ( $open ? ' open' : '' ) . '><summary style="padding:4px 0">' . esc_html__( 'Custom sheet sizes', 'performant-product-labels' ) . '</summary>';
 		if ( ! $rows ) {
 			echo '<p>' . esc_html__( 'No custom sheet sizes yet.', 'performant-product-labels' ) . '</p>';
 		} else {
