@@ -7,6 +7,8 @@
 
 namespace Performant\ProductLabels\Tests;
 
+use Performant\ProductLabels\Admin\Logo;
+use Performant\ProductLabels\Admin\Settings;
 use Performant\ProductLabels\Layouts\Custom;
 use Performant\ProductLabels\Layouts\Table;
 use Performant\ProductLabels\Print\Page;
@@ -270,6 +272,57 @@ class PrintPageTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The four stored options are read in one query, not one each (SPEC §10, #115).
+	 * Removing Custom::OPTION from the prime list in Page::response() makes this fail.
+	 */
+	public function test_response_reads_stored_options_in_one_query(): void {
+		$product = new WC_Product_Simple();
+		$product->set_name( 'Prime' );
+		$product->set_sku( 'PRIME-1' );
+		$product->save();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		Custom::save( $this->custom_sheet( 'Sheet A' ) );
+		// Not autoloaded, as SPEC §9 says; update_option() would autoload it and hide it from the prime.
+		add_option(
+			Settings::OFFSETS_OPTION,
+			array(
+				'a4-3x8' => array(
+					'x' => 1.0,
+					'y' => 0.0,
+				),
+			),
+			'',
+			'no'
+		);
+		$this->make_options_cold();
+
+		$names   = array( Settings::OFFSETS_OPTION, Settings::KEEP_OPTION, Custom::OPTION, Logo::OPTION );
+		$queries = array();
+		$record  = static function ( $sql ) use ( &$queries ) {
+			$queries[] = (string) $sql;
+			return $sql;
+		};
+		add_filter( 'query', $record );
+		$response = Page::response(
+			array(
+				'_wpnonce' => wp_create_nonce( Page::ACTION ),
+				'layout'   => 'a4-3x8',
+				'picks'    => array( $product->get_id() => 1 ),
+			)
+		);
+		remove_filter( 'query', $record );
+
+		$this->assertSame( 200, $response['status'] );
+		$naming = array_filter( $queries, static fn( $sql ) => str_contains( $sql, 'option_name' ) && array_filter( $names, static fn( $n ) => str_contains( $sql, $n ) ) );
+		$primes = array_filter( $naming, static fn( $sql ) => count( array_filter( $names, static fn( $n ) => str_contains( $sql, $n ) ) ) === count( $names ) );
+		$this->assertCount( 1, $primes, 'One query must read all four options together.' );
+		foreach ( $names as $name ) {
+			$alone = array_filter( $naming, static fn( $sql ) => str_contains( $sql, $name ) && count( array_filter( $names, static fn( $n ) => str_contains( $sql, $n ) ) ) === 1 );
+			$this->assertCount( 0, $alone, "$name is read on its own." );
+		}
+	}
+
+	/**
 	 * Valid form input for a custom sheet.
 	 *
 	 * @param string $label Sheet name.
@@ -289,6 +342,14 @@ class PrintPageTest extends WP_UnitTestCase {
 			'gap_x'       => '2',
 			'gap_y'       => '2',
 		);
+	}
+
+	/** Drop the object cache for the four stored options, so the next read goes to the database. */
+	private function make_options_cold(): void {
+		foreach ( array( Settings::OFFSETS_OPTION, Settings::KEEP_OPTION, Custom::OPTION, Logo::OPTION ) as $name ) {
+			wp_cache_delete( $name, 'options' );
+		}
+		wp_cache_delete( 'notoptions', 'options' );
 	}
 
 	private function assert_500_labels_in_budget( string $type, bool $with_image = false ): void {
@@ -313,6 +374,7 @@ class PrintPageTest extends WP_UnitTestCase {
 		foreach ( array( 'Sheet A', 'Sheet B' ) as $label ) {
 			$this->assertTrue( Custom::save( $this->custom_sheet( $label ) )['ok'] );
 		}
+		$this->make_options_cold(); // Saves above warm the cache; the budget must hold with it cold.
 		$nonce    = wp_create_nonce( Page::ACTION ); // Set-up, outside the measured window.
 		$before   = $wpdb->num_queries;
 		$response = Page::response(
