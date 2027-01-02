@@ -81,9 +81,8 @@ class RequirementsTest extends WP_UnitTestCase {
 	}
 
 	public function test_unmet_woocommerce_stops_the_boot_before_perflabels_loaded() {
-		$booted = new \ReflectionProperty( Plugin::class, 'booted' );
-		$booted->setAccessible( true );
-		$was = $booted->getValue();
+		$booted = perflabels_accessible( new \ReflectionProperty( Plugin::class, 'booted' ) );
+		$was    = $booted->getValue();
 		$booted->setValue( null, false );
 		$before = did_action( 'perflabels_loaded' );
 
